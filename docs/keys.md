@@ -6,7 +6,8 @@ in `.gitignore` and `.dockerignore` — it never leaves your computer. Nothing e
 | Line in `.env` | Needed for | Where to get it | Without it |
 |---|---|---|---|
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | the local database | make them up (any password) | nothing works |
-| `DATABASE_URL`, `TEST_DATABASE_URL` | python on the host (tests, scripts) | the same user/password/db, port `5433` | only host runs fail; docker sets its own |
+| `POSTGRES_PORT` | the database port on your computer | any free port, `5433` by default | — |
+| `DATABASE_URL`, `TEST_DATABASE_URL` | python on the host (tests, scripts) | the same user/password/db and `POSTGRES_PORT` | only host runs fail; docker sets its own |
 | `TELEGRAM_BOT_TOKEN` | your control panel | Telegram → [@BotFather](https://t.me/BotFather) → `/newbot` → the token | no cards, no 👍 — the machine cannot ask you |
 | `TELEGRAM_OWNER_CHAT_ID` | optional | empty: the first person who sends `/start` to the bot becomes the owner | — |
 | `GEMINI_API_KEY` | video meaning, breakdowns, scripts, critic, frame prep | [Google AI Studio](https://aistudio.google.com/apikey) → Create API key (enable billing for the image model and higher limits) | no analysis, no ideas |
@@ -16,6 +17,9 @@ in `.gitignore` and `.dockerignore` — it never leaves your computer. Nothing e
 | `RUNNINGHUB_KREA_WORKFLOW_ID` | the character frame workflow | the id of **your** workflow — [runninghub.md](runninghub.md) | no frames |
 | `RUNNINGHUB_WAN_WORKFLOW_ID` | the motion transfer workflow | the id of **your** workflow — [runninghub.md](runninghub.md) | no videos |
 | `CHARACTER_ID` | which character the machine works for | the `id` in `Characters/<Name>/card.md` | `mila`, the demo |
+
+`make check` (or `docker compose run --rm cli python -m core check`) shows which keys are set and what is off
+without the missing ones — it never prints the values.
 
 ## Start small
 

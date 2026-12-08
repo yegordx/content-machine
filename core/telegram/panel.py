@@ -370,6 +370,10 @@ def daily_report(s: Session, at: datetime | None = None) -> bool:
 
 
 def run() -> None:
+    if not settings().telegram_bot_token:
+        # one clear line and a clean exit (docker: restart on-failure) instead of a restart loop with a traceback
+        print("Panel is off: TELEGRAM_BOT_TOKEN is not set in .env (docs/keys.md). Add it, then: docker compose up -d")
+        return
     bot = Bot(settings().telegram_bot_token)
     print("Telegram panel started", flush=True)
     while True:

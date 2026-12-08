@@ -10,7 +10,7 @@ x-app: &app
   restart: unless-stopped
   env_file: .env
   environment:
-    # inside docker the database is the `postgres` service, not localhost:5433 from .env
+    # inside docker the database is the `postgres` service, not localhost:POSTGRES_PORT from .env
     DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
     TEST_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}_test
   volumes:
@@ -27,7 +27,7 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
-    ports: ["5433:5432"]
+    ports: ["${POSTGRES_PORT:-5433}:5432"]   # host port from .env
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
@@ -48,6 +48,7 @@ services:
   panel:
     <<: *app
     build: .                  # the one image for every part (Dockerfile)
+    restart: on-failure       # without a bot token it says so once and stops instead of restarting
     command: ["python", "-m", "core.telegram"]
     healthcheck: &health
       test: ["CMD", "python", "-m", "core", "alive", "panel", "10"]

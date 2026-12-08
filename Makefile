@@ -7,10 +7,11 @@ CLI = $(DC) run --rm cli
 build:      ## build the image
 	$(DC) build
 
-init:       ## models, migrations, knowledge, the character (safe to repeat)
-	$(CLI) sh scripts/init.sh
+init:       ## models, migrations, knowledge, the character (safe to repeat); make init small=1 — ~30 MB of models
+	$(CLI) sh scripts/init.sh $(if $(small),--small)
 
-up:         ## start the machine
+up:         ## check knowledge/ and .env keys, then start the machine
+	$(CLI) python -m core check
 	$(DC) up -d
 
 down:       ## stop the machine (data stays)
@@ -25,7 +26,7 @@ logs:       ## follow the logs (make logs s=producer — one part)
 status:     ## heartbeats, queues, today's spending
 	$(CLI) python -m core status
 
-check:      ## validate knowledge/ after you edit it
+check:      ## validate knowledge/ and show which .env keys are set
 	$(CLI) python -m core check
 
 test:       ## the full test suite (fake providers, a separate test database)

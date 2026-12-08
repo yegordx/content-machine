@@ -5,7 +5,7 @@ the file storage (`storage/`). `core` holds what they share.
 
 | File | What |
 |---|---|
-| `__main__.py` | `python -m core init / check / status / alive` — migrations + knowledge + character into the DB; validation; health |
+| `__main__.py` | `python -m core init / check / status / alive` — migrations + knowledge + character into the DB; validation and which .env keys are set; health |
 | `settings.py` | secrets and addresses from `.env` (nothing else) |
 | `knowledge.py` | loads and validates `knowledge/` (pydantic models for every file kind), keeps versions in `knowledge_docs` |
 | `db.py`, `models/`, `migrations/` | SQLAlchemy models and Alembic migrations |

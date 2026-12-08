@@ -10,6 +10,22 @@ video** (before anything is posted).
 > The repository ships with **Mila**, a fictional demo character. Replace her with your own — see
 > [docs/character.md](docs/character.md).
 
+## About this project
+
+I built this machine to run the channel of my own synthetic character end to end: from finding what works to a
+ready-to-post video, with a person approving only twice. It ran live on real TikTok / Instagram data and real
+generation; this repository is a cleaned public copy of it.
+
+- **~18,800 lines of Python** (4,600 of them tests), **7 long-running services** + a Telegram control panel, one
+  Docker Compose file.
+- **Postgres + pgvector**: the library of videos and shots with text and image vectors, Alembic migrations, a job
+  queue with retries, fuses and spending caps.
+- **AI**: Gemini for video understanding, scripts and a critic; **ComfyUI workflows** (Krea 2 + a character LoRA,
+  Wan 2.2 Animate) run on RunningHub; local computer vision (YuNet, SFace, MediaPipe, SigLIP 2, BGE-M3) on CPU.
+- **Engineering**: 240+ tests against a real Postgres with fake providers, CI with lint and a secret scan
+  (gitleaks), all behavior in plain-language instructions and YAML instead of code.
+- Honest about what is proven: see [Status — what is verified](#status--what-is-verified).
+
 ## How it works
 
 ```mermaid
@@ -67,8 +83,11 @@ in, and write the two workflow ids into `.env` — [docs/runninghub.md](docs/run
 
 ```bash
 make init                       # models (~3 GB), database, knowledge, the character, radar phrases
-make up                         # start the machine
+make up                         # checks knowledge/ and shows which .env keys are set, then starts the machine
 ```
+
+Just looking around? `make init small=1` downloads ~30 MB of models instead of ~3 GB (the two vector models are
+skipped); run the full `make init` before the Researcher analyzes real videos.
 
 **5. Telegram.** Write `/start` to your bot — you become the owner (or set `TELEGRAM_OWNER_CHAT_ID`). The first card
 is the character's canon: 👍. Then add the account the machine plans posts for:
@@ -80,8 +99,24 @@ docker compose run --rm cli python -m studio account mila tiktok your_tiktok_han
 Ideas start arriving after the Researcher has filled the library (hours on the first day). `/status` in Telegram or
 `make status` shows what is going on.
 
-Without `make` (e.g. on Windows), run the commands from the [Makefile](Makefile) by hand — each target is one
-`docker compose …` line.
+### Without `make` (Windows PowerShell or any shell)
+
+Every `make` target is one or two `docker compose` lines:
+
+| make | docker compose |
+|---|---|
+| `make build` | `docker compose build` |
+| `make init` | `docker compose run --rm cli sh scripts/init.sh` |
+| `make init small=1` | `docker compose run --rm cli sh scripts/init.sh --small` |
+| `make check` | `docker compose run --rm cli python -m core check` |
+| `make up` | `docker compose run --rm cli python -m core check` then `docker compose up -d` |
+| `make demo` | `docker compose run --rm cli python -m pytest -q -s tests/test_demo.py` |
+| `make test` | `docker compose run --rm cli python -m pytest -q` |
+| `make status` | `docker compose run --rm cli python -m core status` |
+| `make ps` / `make logs s=producer` | `docker compose ps` / `docker compose logs -f --tail 100 producer` |
+| `make down` | `docker compose down` |
+
+If port `5433` is taken on your computer, set another `POSTGRES_PORT` in `.env` (and in the two database URLs there).
 
 ## Everyday commands
 
@@ -159,7 +194,7 @@ part on a spending spike and alert you in Telegram.
 | Distributor: finding the post in the feed; Analytics; the daily report on real numbers | code and tests ready, not yet run on real posts |
 | Docker Compose setup | new in this public version (the original ran under a Windows supervisor) |
 
-Everything is covered by the test suite (`make test`, ~240 tests on fake providers against a real Postgres).
+Everything is covered by the test suite (`make test`, 240+ tests on fake providers against a real Postgres).
 
 ## Ethics
 
