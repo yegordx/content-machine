@@ -26,6 +26,16 @@ generation; this repository is a cleaned public copy of it.
   (gitleaks), all behavior in plain-language instructions and YAML instead of code.
 - Honest about what is proven: see [Status — what is verified](#status--what-is-verified).
 
+### Examples made by the machine
+
+Videos of my own synthetic character (AI-generated, not a real person), each approved in Telegram. Click a preview
+for the full video with sound.
+
+| Motion copy of one real video | Story from one donor video, with captions |
+|:---:|:---:|
+| [![motion copy](docs/media/motion-full2.gif)](docs/media/motion-full2.mp4) | [![story](docs/media/story-204.gif)](docs/media/story-204.mp4) |
+| frame: Krea 2 + character LoRA → video: Wan 2.2 Animate, 18 s, ≈ $0.5 | 2 shots, captions, donor sound under each shot, ≈ $0.32 |
+
 ## How it works
 
 ```mermaid
