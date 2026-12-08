@@ -1,0 +1,35 @@
+# Starting sources of the Researcher (origin seed): `python -m researcher seed` (also run by `make init`).
+# After that the Researcher adds sources by itself (discovered), and so do the brain and the owner (/find, /source).
+# A phrase removed from this list is switched off on the next seed; the history of its videos stays.
+# Replace these phrases with the niche of YOUR character: formats where a person is filmed close, alone, with a still
+# camera — that is what the video model can reproduce.
+radar:
+  - slow dance trend
+  - lip sync close up
+  - front camera lip sync
+  - selfie lip sync
+  - talking to camera trend
+  - lip sync one take
+  - outfit check
+  - get ready with me
+  - morning routine aesthetic
+  - cozy night routine
+  - day in my life vlog
+  - apartment vlog
+  - pilates morning routine
+  - coffee shop vlog
+  - after work routine
+
+# Instagram Reels search by phrases.
+instagram_radar:
+  - lifestyle reels
+  - outfit check
+  - grwm
+  - morning routine
+  - cozy night routine
+  - day in my life
+
+# Starting AI characters of your niche (handles on the platforms). The machine registers them as competitors and
+# watches their feeds for breakout videos; a handle that does not exist is switched off after 5 failures in a row.
+# Example: {instagram: [some_ai_creator], tiktok: [some_ai_creator]}
+ai_competitors: {}

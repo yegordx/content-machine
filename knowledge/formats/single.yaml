@@ -1,0 +1,19 @@
+# A format — how a video is built. The rules for the LLM are in English.
+# A single video: the whole motion of one example.
+id: single
+version: 1
+title: Single video
+about: "the whole motion of the example and our own text on the frame — the video_by_example recipe"
+family: single
+start_status: main
+story:
+  beats: [hook, motion]
+  rules:
+    - "One continuous shot: she repeats the example's movement from start to end."
+    - "The on-screen text carries the hook of the first second."
+shots: {count: [1, 1], seconds: [6, 20], kinds: {motion: [1, 1]}}
+edit: {cut: none, text: hook_overlay}
+sound: {kind: exemplar}
+topics: [trend_sound, trend_format]
+fits: {categories: []}        # any: the match with the character is computed by matching by example
+tone: []

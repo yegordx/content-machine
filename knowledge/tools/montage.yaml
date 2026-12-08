@@ -1,0 +1,19 @@
+# Tool: montage of the shots of a video. From each clip — a window with motion as long as the script's seconds: the dead
+# start (director.montage.head_s) and the shaky tail of the video model (tail_s) are not taken. 1080×1920, 30 fps,
+# phone-like grain, no sound (the donor's sound goes to the package); the shot text — TikTok Sans in the upper third.
+id: montage
+version: 2
+kind: tool
+title: Montage
+state: active
+inputs: [clips, input.shots]
+outputs: {kind: video, width: 1080, height: 1920, audio: false}
+gpu: none
+params:
+  shot_s: 3.0        # shot length if the script did not give one
+  text: true
+  font: knowledge/fonts/tiktoksans/TikTokSans-Bold.ttf   # OFL 1.1, see README.txt next to it
+  font_size: 60
+  border: 2          # a thin outline and a soft shadow, like TikTok's own captions
+  shadow: 3
+  wrap: 24           # characters per text line

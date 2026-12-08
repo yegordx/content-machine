@@ -1,0 +1,19 @@
+# A format — how a video is built. The rules for the LLM are in English.
+id: expectation_reality
+version: 1
+title: Expectation vs reality
+about: "two contrasting halves: as planned and as it went; soft self-irony"
+family: story
+start_status: trial
+story:
+  beats: [expectation, reality]
+  rules:
+    - "First half: the expectation, polished and pretty, labelled «expectation»."
+    - "Second half: the honest reality of the same moment, labelled «reality»; soft self-irony, no grimacing."
+    - "The contrast is in the situation, never in making her look bad."
+shots: {count: [4, 6], seconds: [1.5, 3.5], kinds: {motion: [2, 6], photo: [0, 2]}}
+edit: {cut: on_beat, text: labels}
+sound: {kind: trend_sound}
+topics: [rubric, week, trend_format]
+fits: {categories: [lifestyle, gym]}
+tone: [relatable, humor]

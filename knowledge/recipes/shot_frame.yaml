@@ -1,0 +1,27 @@
+# A shot frame — part of a story job. The pose comes from the donor shot, the face — Krea + LoRA, hair, eyes and clothes
+# — frame prep. No gate of its own: the frames of all shots may be shown to the owner as one album.
+# It is also a photo shot: a frame without video goes to the montage with a slow zoom.
+id: shot_frame
+version: 1
+title: Shot frame
+format: by_example
+output: photo
+tier: free
+role: part
+needs:
+  exemplar: true
+  kind: video
+steps:
+  - id: best_frame
+    tool: best_frame          # the best frame with a face in the donor shot
+    params: {video: exemplar.video}
+  - id: prep
+    capability: frame_edit    # gemini_prep: hair, eyes, clothes by the script
+    params: {from: best_frame}
+    on_refusal: skip
+  - id: frame
+    capability: photo_by_example   # krea_swap
+    params: {from: prep, lora: character.active_lora}
+expected:
+  frame_pass: 0.84
+  minutes: 2

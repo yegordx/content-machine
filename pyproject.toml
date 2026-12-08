@@ -1,0 +1,54 @@
+[project]
+name = "content-machine"
+version = "0.1.0"
+description = "A content machine for a synthetic AI character: research → idea → owner 👍 → generation → owner 👍 → post"
+requires-python = ">=3.14"
+dependencies = [
+    "sqlalchemy>=2.1",
+    "psycopg[binary]>=3.3",
+    "alembic>=1.20",
+    "pgvector>=0.4",
+    "pydantic>=2.14",
+    "pydantic-settings>=2.16",
+    "httpx>=0.28",
+    "pyyaml>=6.0",
+    "tzdata>=2026.1",
+]
+
+[project.optional-dependencies]
+# Local video analysis (Researcher, Producer).
+media = [
+    "yt-dlp>=2026.10",
+    "curl_cffi>=0.10",          # yt-dlp impersonates a browser for TikTok
+    "opencv-python>=4.10",
+    "mediapipe>=1.0",
+    "imagehash>=4.3",
+    "pillow>=10",
+    "numpy>=2",
+]
+# Local vectors (core/vectors.py). For a CPU-only torch: pip install torch --index-url https://download.pytorch.org/whl/cpu
+ml = ["torch>=2.14", "transformers>=4.56", "sentence-transformers>=5"]
+dev = ["pytest>=9", "ruff>=0.17"]
+
+[tool.setuptools.packages.find]
+include = ["core*", "researcher*", "brain*", "producer*", "studio*", "distributor*", "analytics*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+extend-exclude = ["core/migrations/versions"]
+
+[tool.ruff.format]
+exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# exact pieces of the Krea system prompt: the replacement must match the workflow text character by character
+"producer/prompter.py" = ["E501"]

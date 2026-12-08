@@ -1,0 +1,20 @@
+# A format — how a video is built. The rules for the LLM are in English.
+id: day_in_life
+version: 1
+title: Day in my life
+about: "hook «day in my life as…» → 4–6 moments by time of day → a conclusion or a loop to the start"
+family: story
+start_status: trial
+story:
+  beats: [hook, moments, payoff]
+  rules:
+    - "Shot 1 is the hook: «day in my life as …» over her most beautiful shot, with eye contact."
+    - "Then 4–6 moments of one day in time order; each shows the time of day as on-screen text (7:30 am)."
+    - "Each moment changes place or activity; one outfit per part of the day."
+    - "End with a payoff line or a loop back to shot 1."
+shots: {count: [5, 8], seconds: [1.5, 4.0], kinds: {motion: [3, 6], photo: [0, 3], detail: [0, 2]}}
+edit: {cut: on_beat, transitions: [cut], text: timestamps}
+sound: {kind: trend_song, mood: [chill, upbeat]}
+topics: [rubric, week, calendar, trend_sound]
+fits: {categories: [lifestyle, gym, grwm]}
+tone: [cozy, aspirational]

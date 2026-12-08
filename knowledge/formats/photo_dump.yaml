@@ -1,0 +1,19 @@
+# A format — how a video is built. The rules for the LLM are in English.
+id: photo_dump
+version: 1
+title: Weekly photo dump
+about: "6–10 photos and 1–2 video shots on a fast beat; the same photos make a carousel"
+family: story
+start_status: trial
+story:
+  beats: [title, moments]
+  rules:
+    - "Shot 1 carries a title card: «my week in LA» or a short mood line."
+    - "Fast moments of the week, one per beat: mostly photos and 1–2 short motion shots."
+    - "No text after the title; the pictures tell the week."
+shots: {count: [7, 12], seconds: [0.8, 2.0], kinds: {photo: [5, 10], motion: [1, 2]}}
+edit: {cut: on_beat, text: title_only}
+sound: {kind: trend_song, mood: [chill]}
+topics: [week, calendar, rubric]
+fits: {categories: [lifestyle, pose, outfit_show]}
+tone: [cozy]

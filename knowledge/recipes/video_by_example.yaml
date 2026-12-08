@@ -1,0 +1,48 @@
+# Video by example — the whole motion of one library video transferred onto the character, a single shot.
+# It is also the fitness spec of the library: the Researcher marks which videos this recipe (and its generators) can
+# take. A step points to a capability, not to a generator: the registry knowledge/tools/ picks the generator.
+id: video_by_example
+version: 3
+title: Video by example — motion transfer
+format: by_example
+output: video
+tier: free
+needs:                       # recipe needs; the needs of the step generators are added from their cards
+  exemplar: true
+  kind: video
+  text_over_face_or_hands: false
+  upright: true              # a video shot sideways is not vertical
+  mouth_clear: true          # in videos with words the mouth is clearly visible: face to camera, not in shadow, not far
+  beauty_filter: false       # a strong beauty filter in the source makes the character frame look artificial
+compatibility:               # exemplar ↔ character compatibility (starting rules)
+  build: same_or_adjacent
+  hair_length: same
+  hair_worn: same
+steps:
+  - id: best_frame
+    tool: best_frame         # the best frame with a face
+    params: {video: exemplar.video}
+  - id: prep
+    capability: frame_edit   # gemini_prep: hair and eyes like the character's
+    params: {from: best_frame}
+    on_refusal: skip         # Gemini refused — go on with the source frame
+  - id: frame
+    capability: photo_by_example   # krea_swap
+    params: {from: prep, lora: character.active_lora}
+  - id: frame_gate
+    gate: frame
+    on_reject: {frame: {retry: frame, max: 2}, source: fail}
+  - id: video
+    capability: video_by_example   # wan_soft
+    params: {frame: frame, motion: exemplar.video}
+  - id: checks
+    tool: video_checks       # duration, resolution, sound, a face in the frame
+    params: {video: exemplar.video}
+  - id: result_gate
+    gate: video
+    on_reject: {any: fail}
+expected:                    # starting numbers; measured ones replace them
+  usd_per_second: 0.026
+  frame_pass: 0.84
+  result_pass: 0.5
+  minutes: 25

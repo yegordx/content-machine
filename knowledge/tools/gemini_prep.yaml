@@ -1,0 +1,24 @@
+# Generator: edits the donor frame before the face swap — hair and eyes like the character's, blur, whatever covers
+# the face, the outfit and makeup of the script.
+id: gemini_prep
+version: 1
+kind: generator
+capability: frame_edit
+title: Nano Banana Flash — frame prep
+state: active
+provider:
+  kind: api
+  service: gemini
+  model: gemini-2.5-flash-image
+  key: main                  # the shared key (brain, Producer, Studio)
+prompt: knowledge/prompts/frame_prep.md
+inputs: [frame, character.frame_prep]
+outputs: {kind: image, format: png}
+price: {usd_per_image: 0.039}
+time: {minutes: 1}
+on_refusal: skip             # a Gemini filter refusal — the frame goes on without prep
+license:
+  model: Gemini API
+  us_ok: true
+weaknesses:
+  - refuses some outfits (e.g. swimwear) — such frames go to the face swap without prep

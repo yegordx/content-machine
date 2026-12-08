@@ -1,0 +1,13 @@
+.git
+.env
+.venv
+models
+storage
+logs
+secrets
+tokens.txt
+**/__pycache__
+.pytest_cache
+.ruff_cache
+Characters/*/Dataset
+Characters/*/videos

@@ -1,0 +1,19 @@
+# A format — how a video is built. The rules for the LLM are in English.
+id: pov_scene
+version: 1
+title: POV
+about: "the camera is the viewer: «pov: you're my regular at 7 am»; a scene of 3–5 shots"
+family: story
+start_status: trial
+story:
+  beats: [setup, reaction, payoff]
+  rules:
+    - "The camera is the viewer; shot 1 sets the situation with «pov: …» as on-screen text."
+    - "She reacts to the viewer: looks into the lens, smiles, shrugs, leans in."
+    - "The last shot is the punchline or a warm moment that pays off the setup."
+shots: {count: [3, 5], seconds: [1.5, 4.0], kinds: {motion: [2, 5], photo: [0, 1], detail: [0, 1]}}
+edit: {cut: on_beat, text: pov_caption}
+sound: {kind: trend_sound}
+topics: [rubric, trend_sound, trend_format]
+fits: {categories: [pov_relationships, pov_humor, lifestyle]}
+tone: [relatable, romantic]

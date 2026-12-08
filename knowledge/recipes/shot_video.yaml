@@ -1,0 +1,26 @@
+# A shot video — part of a story job: the approved frame + the start of the donor shot, not longer than one video-model
+# block. No gate of its own: the owner watches the finished video after the montage.
+id: shot_video
+version: 1
+title: Shot video
+format: by_example
+output: video
+tier: free
+role: part
+needs:
+  exemplar: true
+  kind: video
+steps:
+  - id: clip
+    tool: clip                # the start of the donor as long as the shot's seconds in the script + a margin
+    params: {video: exemplar.video}
+  - id: video
+    capability: video_by_example   # wan_soft
+    params: {frame: input.frame, motion: clip}
+  - id: checks
+    tool: video_checks
+    params: {video: clip}
+expected:
+  usd_per_second: 0.027
+  result_pass: 0.9
+  minutes: 7

@@ -1,0 +1,107 @@
+# The whole machine: the database and seven long-running parts. Quick start — README.md; shortcuts — Makefile.
+#   docker compose build                                  build the image once
+#   docker compose run --rm cli sh scripts/init.sh        models, migrations, knowledge, the character (= make init)
+#   docker compose up -d                                  start everything; `docker compose ps` shows health
+name: ai-content-machine
+
+x-app: &app
+  image: content-machine:local
+  pull_policy: never          # built locally by the `panel` service below, never pulled
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    # inside docker the database is the `postgres` service, not localhost:5433 from .env
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+    TEST_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}_test
+  volumes:
+    - .:/app
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports: ["5433:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # One-off commands: `docker compose run --rm cli <command>` (init, tests, demo, any python -m …).
+  cli:
+    <<: *app
+    restart: "no"
+    profiles: ["cli"]
+    command: ["python", "-m", "core", "status"]
+
+  # Telegram panel: cards out, your 👍/👎 and commands in.
+  panel:
+    <<: *app
+    build: .                  # the one image for every part (Dockerfile)
+    command: ["python", "-m", "core.telegram"]
+    healthcheck: &health
+      test: ["CMD", "python", "-m", "core", "alive", "panel", "10"]
+      interval: 2m
+      timeout: 30s
+      start_period: 2m
+
+  # Researcher: collection, prefilter, download (cheap and frequent).
+  researcher:
+    <<: *app
+    command: ["python", "-m", "researcher", "run"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-m", "core", "alive", "researcher", "10"]
+
+  # Researcher: local video analysis, Gemini meaning, library, shots, creative breakdowns (heavy).
+  researcher-analyze:
+    <<: *app
+    command: ["python", "-m", "researcher", "analyze"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-m", "core", "alive", "researcher-analyze", "30"]
+
+  # Brain: the posting plan, ideas (scriptwriter + critic), idea cards, 👍 → a job in a slot.
+  brain:
+    <<: *app
+    command: ["python", "-m", "brain", "run"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-m", "core", "alive", "brain", "10"]
+
+  # Producer: jobs — frames and videos on RunningHub, montage, gates.
+  producer:
+    <<: *app
+    command: ["python", "-m", "producer", "run"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-m", "core", "alive", "producer", "10"]
+
+  # Distributor: post packages in storage/, reminders, finding the post in the feed.
+  distributor:
+    <<: *app
+    command: ["python", "-m", "distributor", "run"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-m", "core", "alive", "distributor", "10"]
+
+  # Analytics: views and followers on a schedule, the daily report.
+  analytics:
+    <<: *app
+    command: ["python", "-m", "analytics", "run"]
+    healthcheck:
+      <<: *health
+      test: ["CMD", "python", "-m", "core", "alive", "analytics", "10"]
+
+volumes:
+  pgdata:

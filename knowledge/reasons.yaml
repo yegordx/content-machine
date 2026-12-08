@@ -1,0 +1,78 @@
+# Reason codes: Telegram buttons and training features. The code is latin, the label is what the button shows.
+version: 1
+
+gates:
+  idea:                      # idea card: 👍 or 👎 with a reason
+    not_trend: Not a trend
+    not_her_style: Not the character's style
+    bad_example: Bad example
+    hard_to_make: Hard to make
+    already_done: Already done
+    other: Other
+  frame:                     # a frame before the paid video
+    frame:                   # a frame reason → a new seed, up to 2 times
+      not_like: Not like the character
+      light: Light
+      background: Background
+      skin: Skin
+      pose: Pose
+      hair: Hair
+      eyes: Eyes
+      artifacts: Artifacts
+      grain: Grain
+    source:                  # a source reason → the job fails, the reason goes to the Researcher
+      too_small: Too small
+      cuts: Cuts
+      turns: Turns away
+      figure: Body
+      language: Language
+      not_trend: Not a trend
+      remove_author: Drop the author
+  photo: frame               # photos and carousels are checked by the same card as a frame
+  frames:                    # the album of frames of a story: 👎 — numbers in text
+    frame:                   # frame → a new seed for these numbers, up to 2 times
+      other: Numbers — redo the frame
+    source:                  # source → the next donor for these numbers, up to 2 times
+      other: Numbers — another donor
+  video:                     # the video before posting: 👎 → the job fails, the slot opens again
+    not_like: Not like the character
+    hands: Hands
+    hair: Hair
+    off_beat: Off beat
+    light: Light
+    artifacts: Artifacts
+  canon:                     # the character card and canon (Studio): 👍 or an edit in text
+    other: Edit in text
+  library:                   # checking an exemplar breakdown (Researcher): 👍 — the breakdown is right
+    fit_actually: Actually fit
+    unfit_actually: Actually not fit
+    wrong_meaning: Wrong meaning
+    wrong_age: Wrong age
+    other: Other
+  publication:               # the post notice (Distributor): one "Skip" button with a reason
+    busy: No time — back to stock
+    bad: Do not post this video
+    other: Other
+
+# Training label of an idea: 1 — the post went live; 0 — 👎 at any gate after retries or the job failed; outside the
+# sample — external reasons.
+outside_sample: [trend_died_before_job, slot_filled_by_reserve, expired_after_later]
+
+researcher:
+  rejected:                  # not used at all
+    minor: Children and teens
+    school: School
+    explicit: Explicit
+    blacklist: Blacklist
+    language: Speech or lip sync not in English
+    broken: Broken file
+    duplicate: Duplicate
+  signal:                    # kept for trends, summaries and training, never goes to production
+    ai_content: AI video or AI competitor
+    million_views: A million views
+    too_long: Too long
+    soft: Blurry
+    static: Static
+    no_person: No person
+  skipped:
+    not_downloaded: Not downloaded in 3 days

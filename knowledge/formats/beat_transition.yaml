@@ -1,0 +1,19 @@
+# A format — how a video is built. The rules for the LLM are in English.
+id: beat_transition
+version: 1
+title: Beat transition
+about: "a change of look or place on the strong beat: before → after"
+family: story
+start_status: trial
+story:
+  beats: [before, drop, after]
+  rules:
+    - "Before the drop: an everyday look or place (a hoodie at home)."
+    - "On the drop: a cut to the new look or place with the same pose or move."
+    - "After the drop she owns the new look, with eye contact."
+shots: {count: [2, 4], seconds: [1.5, 4.0], kinds: {motion: [2, 4]}}
+edit: {cut: on_drop, transitions: [match]}
+sound: {kind: trend_song, mood: [upbeat]}
+topics: [trend_sound, rubric]
+fits: {categories: [transition, outfit_show]}
+tone: [aspirational]

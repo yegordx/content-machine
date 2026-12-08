@@ -1,0 +1,19 @@
+# A format — how a video is built. The rules for the LLM are in English.
+id: quiet_story
+version: 1
+title: Quiet story
+about: "a short story in text over beautiful shots: «moved to a new city alone two years ago…»"
+family: story
+start_status: trial
+story:
+  beats: [hook_line, story_lines, landing]
+  rules:
+    - "A personal story told in 4–6 short on-screen lines, one line per shot."
+    - "Shot 1 holds the line that makes you stay: a confession or a small question."
+    - "Calm, beautiful shots; she looks into the camera on the last line."
+shots: {count: [4, 6], seconds: [2.0, 4.0], kinds: {motion: [2, 5], photo: [0, 3], detail: [0, 2]}}
+edit: {cut: soft, text: story_lines}
+sound: {kind: trend_song, mood: [calm, emotional]}
+topics: [rubric, week]
+fits: {categories: [lifestyle, talk]}
+tone: [cozy, identity]

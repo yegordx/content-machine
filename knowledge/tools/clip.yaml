@@ -1,0 +1,13 @@
+# Tool: the start of a donor shot of the needed length — a local step in code. A clip is not longer than one Wan block
+# (≈ 5 s): no block seams and no light drift inside.
+id: clip
+version: 1
+kind: tool
+title: Donor clip for the video model
+state: active
+inputs: [exemplar.video, input.seconds]
+outputs: {kind: video}
+gpu: none
+params:
+  min_s: 1.5         # shorter — not a motion shot
+  max_s: 5.0         # one Wan block

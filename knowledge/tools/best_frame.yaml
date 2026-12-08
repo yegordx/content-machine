@@ -1,0 +1,9 @@
+# Tool: the best frame with a face from a video — a step in code.
+id: best_frame
+version: 1
+kind: tool
+title: Best frame with a face
+state: active
+inputs: [exemplar.video]
+outputs: {kind: image, format: png}
+gpu: none

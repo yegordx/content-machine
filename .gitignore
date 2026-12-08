@@ -1,0 +1,23 @@
+# secrets — never committed
+.env
+secrets/
+tokens.txt
+
+# python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# downloaded and generated data
+/models/
+storage/
+logs/
+tests/media/
+refs/links.txt
+
+# character datasets and videos (large, private)
+Characters/*/Dataset/
+Characters/*/videos/

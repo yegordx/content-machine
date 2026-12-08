@@ -1,0 +1,21 @@
+# Channel type TikTok. Properties shared by all accounts of this type.
+channel: tiktok
+version: 1
+platform: tiktok
+tier: reach                  # reach / conversation / warm / money — the role in the funnel
+formats:
+  - {kind: video, aspect: "9:16", duration_s: [5, 60]}
+  - {kind: carousel, photos: [2, 35]}
+default_quota: 2
+default_windows:             # windows in the audience's time zone
+  timezone: America/New_York
+  windows:
+    - {start: "07:00", end: "09:00"}
+    - {start: "12:00", end: "15:00"}
+exclusive: free              # free or paid — what may go here
+dress_code: fitted           # see knowledge/taxonomy.yaml and knowledge/instructions/channels/tiktok.md
+rules:
+  ai_label: required
+  sound: a sound from the platform library is added at posting
+  posting: manual            # the owner posts by hand, no API and no schedulers
+package: {caption_max: 2200, hashtags: [3, 5]}

@@ -1,0 +1,19 @@
+# A format — how a video is built. The rules for the LLM are in English.
+# Tone sketch: a character whose boundaries exclude comedy sketches never gets this format.
+id: how_i_feel
+version: 1
+title: "«How I feel when…»"
+about: "a text hook and a pose → a meme scene recreated with the character; no foreign footage is inserted"
+family: story
+start_status: trial
+story:
+  beats: [setup, punch]
+  rules:
+    - "Shot 1: a confident pose with the setup as on-screen text («how I feel when …»)."
+    - "Then the punch: a meme moment re-enacted by her; never footage of real people from films."
+shots: {count: [2, 3], seconds: [1.5, 4.0], kinds: {motion: [2, 3]}}
+edit: {cut: hard, text: setup_then_punch}
+sound: {kind: trend_sound}
+topics: [trend_format, rubric]
+fits: {categories: [pov_humor, reaction]}
+tone: [humor, sketch]

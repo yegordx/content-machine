@@ -1,0 +1,19 @@
+# A format — how a video is built. The rules for the LLM are in English.
+id: grwm
+version: 1
+title: Get ready with me
+about: "getting ready for a date or a shift: steps of the look → the reveal on the beat"
+family: story
+start_status: trial
+story:
+  beats: [hook, steps, reveal]
+  rules:
+    - "Shot 1 names the occasion as the hook: «get ready with me for …»."
+    - "2–4 steps of getting ready: hair, makeup, choosing the outfit; short text per step."
+    - "The last shot is the reveal on the strongest beat: the full look, eye contact."
+shots: {count: [4, 6], seconds: [1.5, 4.0], kinds: {motion: [3, 6], photo: [0, 2]}}
+edit: {cut: on_beat, text: steps, reveal: last}
+sound: {kind: trend_song, mood: [upbeat]}
+topics: [rubric, calendar, week]
+fits: {categories: [grwm, outfit_show]}
+tone: [aspirational]

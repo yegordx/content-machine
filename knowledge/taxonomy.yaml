@@ -1,0 +1,57 @@
+# Video categories — used by the Gemini tagging and the character weights. A starting list: refine it by your library.
+# A video may be in several categories.
+version: 1
+
+categories:
+  dance_trend: A dance to a trending sound with recognisable choreography
+  slow_dance: A slow dance, swaying, a vibe to the music without complex choreography
+  lipsync: Lip sync — lips to a song or someone else's speech
+  pov_relationships: A POV about relationships and dates; the text on screen sets the situation
+  pov_humor: POV and memes with humour; the point rests on the text on screen
+  outfit_show: Showing an outfit, a try-on, "what to wear"
+  transition: A transition — a change of look, place or view on the beat
+  grwm: Getting ready, makeup, skincare — get ready with me
+  walk: A walk — in the street, at the gym, by the pool
+  pose: Posing for the camera, a photo dump in motion
+  lifestyle: Everyday life — cafe, home, city, trips
+  gym: Sport and the gym
+  beach: Beach and pool
+  talk: Talking to the camera, a story, an opinion
+  reaction: A reaction to something in the frame or in the sound
+  other: Fits no category
+
+# Format tone. A character may forbid tones in its boundaries: a format with such a tone never falls to it.
+tones:
+  cozy: Comfort, calm, warmth
+  aspirational: A beautiful life worth looking up to
+  relatable: A familiar situation, "that's so me"
+  humor: Soft humour, self-irony
+  curiosity: Intrigue, you want to watch to the end
+  identity: A personal story, who I am
+  romantic: Dates and relationships
+  sketch: A comedy sketch, faces
+  harsh_dance: A sharp trending dance
+
+# Action type — for producibility.
+action_types: [dance, pose, lipsync, outfit_show, walk, talk, sway, other]
+
+# The outfit level seen in a video and the lowest channel dress code where it is allowed. An outfit bolder than the
+# channel's dress code → the match is 0. No nudity and no sexual content anywhere.
+outfit_levels:
+  regular: casual            # everyday clothes
+  tight: casual              # fitted shorts and trousers
+  cleavage: bold
+  swimwear: bold
+  lingerie: bold             # detected so it can be filtered out; no channel in this repo allows `bold`
+dress_code_order: [casual, fitted, bold]
+# One line for the scriptwriter per dress code (brain/dress.py).
+dress_code_rules:
+  casual: >-
+    Dress code `casual` (the first posts on this account — the audience is only meeting the character): everyday
+    clothes that fit the room — jeans, knit tops, sweaters, casual dresses, gym sets; the appeal is the face, warmth
+    and humour.
+  fitted: >-
+    Dress code `fitted` (see the channel instruction): everyday clothes plus fitted outfits, going-out dresses and gym
+    sets; stylish, never vulgar.
+  bold: >-
+    Dress code `bold`: not used by the channels in this repository.

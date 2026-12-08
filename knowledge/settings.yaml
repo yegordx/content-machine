@@ -1,0 +1,213 @@
+# Machine settings. Edited only in git; at start the core loads them into knowledge_docs with a version hash.
+# Only what the code reads lives here (tests/test_knowledge.py checks it). Numbers are starting values — tune them by
+# the logs and the costs table.
+version: 1
+
+# Time. The database keeps UTC.
+time:
+  owner_tz: UTC                                 # YOUR time zone (e.g. Europe/Berlin) — reports and posting hints use it
+  owner_hours: {start: "09:00", end: "21:00"}   # cards and reminders wait for these hours unless cards_anytime
+  audience_tz_default: America/New_York         # the audience's time zone (posting windows are in it)
+  daily_report_at: "20:30"                      # the daily report, in the owner's time zone
+  cards_anytime: true                           # send cards as soon as they are ready, at any hour
+
+# Researcher. Only the Researcher has daily limits.
+researcher:
+  limits_usd_per_day:
+    scrapecreators: 1.0
+    gemini: 2.0
+  shares:                     # collection budget shares by source group
+    radar: 0.22
+    sounds: 0.28
+    niche_authors: 0.17
+    requests: 0.13
+    ai_competitors: 0.10
+    exploration: 0.10
+  fixed_shares: [ai_competitors, exploration]   # the other shares are redistributed by yield
+  minimal: false              # true — collect only the owner's links and profiles, competitors and brain requests
+  skip_after_days: 3          # passed the prefilter but not downloaded in 3 days → skipped
+  signal:                     # what becomes a signal instead of a source video
+    million_views: 1000000
+    max_duration_s: 180
+    min_person_sharpness: 0.015
+  request_closed: {within_hours: 48, min_good: 3}
+  no_trend_strength: 0.3      # an exemplar without a trend, in the queue and in matching
+  teen_off: {min_analyzed: 5, max_share: 0.6}   # a source where ≥ 60 % of analyzed videos are teens switches itself off
+  scrapecreators:
+    usd_per_credit: 0.0019    # check your plan's price per credit
+    ig_window: last-month     # Instagram Reels search window (last-week, last-month, last-year)
+    radar_windows: [this-week, this-month]
+    radar_sort: most-liked
+    every_hours: {keyword: 20, account: 24, sound: 24, hashtag: 72}
+    max_failures: 5           # failures in a row — the source is switched off
+    min_interval_s: 20        # pause between requests
+  sounds:                     # a hot sound becomes a source of the sounds group
+    min_uses: 1000            # videos using the sound
+    min_per_day: 300          # growth per day between two measurements, else since the sound appeared
+    languages: [english, non_vocal]
+    snapshot_every_hours: 6
+    max_new_per_day: 20
+  exploration:
+    hashtags_per_day: 3       # new hashtags from the results go to scouting
+  queue:                      # download queue: value = trend strength × freshness × engagement × demand
+    hot_sound_strength: 0.6   # a source sound until its trend is computed
+    fresh_days: 60            # freshness falls to 0.2 by this age
+    engagement_norm: 0.10     # likes ÷ views that give 1.0
+    demand_sim: [0.30, 0.80]  # cover similarity to the character references → demand 0…1
+    outside_demand: 0.20      # share of downloads outside demand — data for future characters
+    downloads_per_day: 700
+    meta_fit_penalty: 0.3     # a video clearly outside the recipe needs (duration, orientation) — value ×0.3
+  dedup: {max_hamming: 10, min_matching_frames: 2}   # a duplicate — 2 of 3 frames with hash distance ≤ 10
+  analysis:                   # local video analysis
+    sample_fps: 4
+    cut_threshold: 0.45
+    static_max_shift: 0.08
+    min_face_height: 0.06
+    min_person_sharpness: 0.015
+    face_frames_share: 0.6
+    min_motion: 1.0
+    camera_move_step: 0.02
+    jump_cut: {ratio: 4.5, isolation: 2.5, floor: 8.0}
+  prefilter_words:            # words in the caption, hashtags, handle and author bio
+    minor: [teen, teens, teenager, freshman, sophomore, 13yo, 14yo, 15yo, 16yo, 17yo, middleschool]
+    school: [school, highschool, schoolgirl, schooluniform, classroom, teacher, student, homework, backtoschool, prom]
+    explicit: [nsfw, nude, naked, porn, xxx]
+    ai: [ai influencer, aiinfluencer, ai model, aimodel, ai girl, aigirl, ai generated, aigenerated, ai-generated,
+         virtual influencer, virtualinfluencer, made with ai, aiart]
+
+# Brain.
+brain:
+  plan:
+    at: "09:00"               # in the owner's time zone
+    days_ahead: 2
+    owner_review_hours: 3     # slot deadline = window start − recipe time − time for checks
+    reserve_fresh_days: 14    # stock: a result not older than this
+  ideas:
+    model: gemini-pro-latest
+    approve_share: 0.5        # share of 👍 ideas until measured
+    auto_approve: false       # false — every idea waits for the owner's 👍 before any money is spent
+  trend_state_weights: {rising: 1.0, peak: 0.8, evergreen: 0.6, emerging: 0.5, fading: 0.0, dead: 0.0}
+  fit:
+    compatibility: {same: 1.0, adjacent: 0.7, incompatible: 0.4}
+    hair: {length_step: 0.7, tied: 0.7}   # ×0.7 per hair length step and for tied hair (frame prep fixes the hair)
+  claim_days: 30              # an exemplar is reserved for a character on a platform
+  first_posts:                # an account's first posts use a softer dress code (brain/dress.py)
+    count: 10
+    dress_code: casual
+
+# Director — videos from shots.
+director:
+  families: {single: video_by_example, story: story_video}   # format family → recipe
+  shots:                      # shots cut from library videos
+    min_s: 0.8
+    motion_min_s: 1.5         # a motion shot for the video model — not shorter
+    max_s: 6.0
+    split_s: [3.0, 6.0]       # a long take is split in windows at a moment of rest
+    face_share_min: 0.6       # local pre-filter: the face in this share of frames
+    jerk_max: 0.25            # local pre-filter: camera jerks (stricter for the video model, see wan_soft)
+    per_cycle: 1              # videos cut per analysis pass
+    redescribe_per_cycle: 10  # shots described by an older schema, re-described per pass
+    face_max: 0.35            # a larger face — an extreme close-up, the face swap paints a mosaic
+  competitors:                # watching competitors and spikes
+    outlier_x: 3.0            # a spike — views ≥ 3 author medians
+    min_views: {tiktok: 10000, instagram: 5000}
+    min_median: {tiktok: 2000, instagram: 1000}   # a lower author median — no spikes: a viral hit is a lottery
+    x_cap: 20
+    median_posts: 30
+    min_posts: 8
+    settle_hours: 72          # a post has "settled": views almost stopped growing
+    breakdowns_per_day: 60
+    recency_days: 14          # breakdown queue: x · e^(−age/14 days)
+    keep_files_days: 7        # AI competitors' videos — only for the breakdown
+    add_min_followers: 1000
+    discovery_hashtags: [aiinfluencer, aimodel, virtualinfluencer, aigirl]
+    refs_per_tick: 10         # links from refs/links.txt per pass (once an hour)
+    breakdowns_per_tick: 3
+  casting:
+    tail_margin_s: 0.8        # margin to cut the video model's tail
+    reuse_days: 30            # a donor is not reused for this many days
+  montage:
+    min_cut_s: {motion: 1.5, photo: 0.8, detail: 0.8}
+    tail_s: 0.6               # the video model's shaky tail — not in the video
+    head_s: 0.2
+    grain: 6
+  remake:                     # story ideas (brain/ideas.py)
+    ideas: true               # the brain proposes story ideas as cards
+    every_minutes: 30
+    donor_candidates: 20      # donor videos in the scriptwriter's list
+    ideas_per_day: 6
+    mix: {remake: 4, life: 2}  # daily balance: breakout videos of other creators and the character's own life
+    novelty_max: 0.9          # similarity to a recent idea above this — a repeat, not proposed
+    idea_days: 3              # an idea without an answer expires after this many days
+    change_donors:            # a "before/after" concept needs a change of look inside one donor
+      words: [transition, transformation, before, after, glow up, dressed up, getting ready, grwm, state change, rewind]
+      categories: [transition, grwm]
+      boost: 0.2
+    skip_words: [gun, rifle, weapon, knife, flame, torch, blood, cigarette, vape, smoking, alcohol, shot glass]
+
+# Gemini (core/gemini.py). Prices — an estimate in $ per 1M tokens [input, output]; check ai.google.dev/pricing.
+gemini:
+  prices:
+    gemini-flash-lite-latest: [0.10, 0.40]
+    gemini-flash-latest: [0.50, 3.00]
+    gemini-pro-latest: [2.00, 12.00]
+    default: [0.50, 3.00]
+  researcher:
+    lite_model: gemini-flash-lite-latest    # 3 frames — for every analyzed video
+    full_model: gemini-flash-latest         # the whole video — for the ones fit for a recipe
+    inline_max_mb: 18                       # larger — frames only
+
+# Producer.
+producer:
+  gate_timeout_days: 3        # a gate without an answer → the job is cancelled
+  frame_retries: 2            # a frame reason → a new seed, up to 2 times
+  auto_gates: [frame, frames, photo]   # these gates pass by code checks; the finished video (video) waits for 👍
+  video_gate_auto_after_posts: 0       # > 0 — after this many posts a finished video is packed without 👍
+  spend_caps:                 # a hard cap per provider since `since` — raise it or move `since` after a top-up
+    since: "2026-01-01T00:00:00+00:00"
+    runninghub: 10
+    inflight_usd: {runninghub: 0.15}   # estimate of a task that is still running
+  retry_later: {max: 3, minutes: [5, 15, 45]}   # network, gateway, overload, a provider failure without a charge
+
+# Distributor.
+distributor:
+  remind_before_window_end_min: 30
+  detect_every_min: 15        # watching the account feed in windows
+  ai_label: required
+  caption_match: 0.6          # caption similarity to caption.txt (without hashtags) — the package is found
+  duration_tolerance_s: 1.5   # the caption was changed — compare the video length if one package is in the window
+  late_hours: 12              # a post up to 12 h after the window is still matched to its package
+  evening:                    # a scheduled post in the audience's evening: python -m distributor package-job
+    start: "19:00"            # window in the audience's time zone
+    end: "22:00"
+    target: "20:00"
+
+# Analytics: snapshot schedule of a publication.
+analytics:
+  snapshots:
+    hourly_until_hours: 6
+    daily_until_days: 7
+    weekly_until_days: 30
+  account_every_hours: 24
+
+# Local vectors.
+vectors:
+  visual: google/siglip2-base-patch16-384
+  text: BAAI/bge-m3
+  device: cpu      # cuda only if you have a free GPU
+  cpu_threads: 6
+
+# Fuses — not limits but protection from failures.
+safeguards:
+  stuck_task_hours: 3         # a task hangs longer → stop, alert
+  cost_anomaly:               # a module spent three times its usual hour → module pause, alert
+    factor: 3.0
+    baseline_days: 7
+    floor_usd_per_hour:
+      default: 0.25
+      producer: 1.0
+      studio: 1.0
+
+# Retention.
+retention:
+  packages_after_post_days: 7

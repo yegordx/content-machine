@@ -1,0 +1,10 @@
+# Tool: video checks in code — a broken result never reaches the owner.
+id: video_checks
+version: 1
+kind: tool
+title: Video checks
+state: active
+inputs: [video]
+checks: [duration, resolution, audio, face_in_frame]
+outputs: {kind: report}
+gpu: none

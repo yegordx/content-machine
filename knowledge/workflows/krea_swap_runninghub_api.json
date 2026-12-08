@@ -1,0 +1,476 @@
+{
+  "96": {
+    "inputs": {
+      "unet_name": "krea2_turbo_fp8.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model"
+    }
+  },
+  "99": {
+    "inputs": {
+      "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+      "type": "krea2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP"
+    }
+  },
+  "103": {
+    "inputs": {
+      "lora_name": "YOUR_CHARACTER_LORA.safetensors",
+      "strength_model": 1.0,
+      "model": [
+        "96",
+        0
+      ]
+    },
+    "class_type": "LoraLoaderModelOnly",
+    "_meta": {
+      "title": "Your Character LoRA"
+    }
+  },
+  "195": {
+    "inputs": {
+      "value": 1136
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Image Width"
+    }
+  },
+  "196": {
+    "inputs": {
+      "value": 2032
+    },
+    "class_type": "PrimitiveInt",
+    "_meta": {
+      "title": "Image Height"
+    }
+  },
+  "276": {
+    "inputs": {
+      "images": [
+        "396:389",
+        0
+      ]
+    },
+    "class_type": "PreviewImage",
+    "_meta": {
+      "title": "Initial Image"
+    }
+  },
+  "333": {
+    "inputs": {
+      "vae_name": "qwen_image_vae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE"
+    }
+  },
+  "335": {
+    "inputs": {
+      "width": [
+        "195",
+        0
+      ],
+      "height": [
+        "196",
+        0
+      ],
+      "upscale_method": "lanczos",
+      "keep_proportion": "resize",
+      "pad_color": "0, 0, 0",
+      "crop_position": "center",
+      "divisible_by": 16,
+      "device": "cpu",
+      "image": [
+        "365",
+        0
+      ]
+    },
+    "class_type": "ImageResizeKJv2",
+    "_meta": {
+      "title": "Resize Image v2"
+    }
+  },
+  "358": {
+    "inputs": {
+      "seed": 20261121,
+      "steps": 8,
+      "cfg": 1,
+      "sampler_name": "euler",
+      "scheduler": "beta",
+      "denoise": 0.58,
+      "model": [
+        "396:392",
+        0
+      ],
+      "positive": [
+        "396:395",
+        0
+      ],
+      "negative": [
+        "396:391",
+        0
+      ],
+      "latent_image": [
+        "396:394",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "365": {
+    "inputs": {
+      "image": "example_frame.png"
+    },
+    "class_type": "LoadImage",
+    "_meta": {
+      "title": "Image To Copy"
+    }
+  },
+  "370": {
+    "inputs": {
+      "String": "YOUR_TRIGGER_WORD"
+    },
+    "class_type": "String",
+    "_meta": {
+      "title": "Trigger Word"
+    }
+  },
+  "388": {
+    "inputs": {
+      "filename_prefix": "z-image-realism",
+      "images": [
+        "387:65",
+        0
+      ]
+    },
+    "class_type": "SaveImage",
+    "_meta": {
+      "title": "Save Image"
+    }
+  },
+  "383:369": {
+    "inputs": {
+      "string": [
+        "383:363",
+        0
+      ],
+      "find": "TRIGGER_WORD",
+      "replace": [
+        "370",
+        0
+      ]
+    },
+    "class_type": "StringReplace",
+    "_meta": {
+      "title": "Replace Text"
+    }
+  },
+  "383:362": {
+    "inputs": {
+      "prompt": [
+        "383:369",
+        0
+      ],
+      "max_length": 2048,
+      "sampling_mode": "on",
+      "sampling_mode.temperature": 0.2,
+      "sampling_mode.top_k": 64,
+      "sampling_mode.top_p": 0.95,
+      "sampling_mode.min_p": 0.05,
+      "sampling_mode.repetition_penalty": 1.05,
+      "sampling_mode.seed": 0,
+      "sampling_mode.presence_penalty": 0,
+      "thinking": true,
+      "use_default_template": true,
+      "clip": [
+        "99",
+        0
+      ],
+      "image": [
+        "365",
+        0
+      ]
+    },
+    "class_type": "TextGenerate",
+    "_meta": {
+      "title": "LLM:Generate Img2Img Prompt"
+    }
+  },
+  "383:363": {
+    "inputs": {
+      "string": [
+        "383:364",
+        0
+      ],
+      "find": "{TRAITS_FROM_NODE_A}",
+      "replace": "(the character traits are sent by the machine from the character card)"
+    },
+    "class_type": "StringReplace",
+    "_meta": {
+      "title": "Replace Text"
+    }
+  },
+  "383:364": {
+    "inputs": {
+      "String": "IDENTITY OVERRIDE — HIGHEST PRIORITY. OVERRIDES EVERY RULE BELOW.\n\nThe image is a POSE / WARDROBE / SCENE reference only. The person visible in it is NOT the subject.\nThe subject is TRIGGER_WORD, whose physical identity comes ONLY from the trait block at the end of this prompt.\n\nFrom the IMAGE take: pose, framing, camera angle, composition, clothing, accessories, environment, lighting, mood, action.\nFrom the TRAIT BLOCK take: hair color, hair length, hair texture, skin tone, facial features, eye color, body type, age.\n\nWhen the image and the trait block disagree on an identity attribute, the TRAIT BLOCK WINS — no blending, no hedging.\nIf the person in the image has blonde hair and the trait block says dark brown, you write dark brown.\nNever describe the observed person's hair, face, or skin tone.\n\nCLEAN REFERENCE OVERRIDE — SECOND PRIORITY. OVERRIDES THE \"DESCRIBE WHAT YOU SEE\" RULE IN SECTION 6.\n\nThe paragraph you write will be used to generate a character reference image for video animation, so the result must be a clean, sharp, still photograph.\nThe source image may contain motion blur, soft focus, film grain, noise, or hair and limbs caught mid-motion. Treat these as capture artifacts of the source, NOT as scene content.\nNEVER mention blur, motion blur, softness, grain, noise, or anything described as moving, swaying, flying or windswept.\nDescribe the pose as a steady held pose captured at a sharp instant. Hair lies naturally at rest. Whenever hands are visible, they are relaxed with clearly defined fingers.\nIf a body part is out of frame, do not invent it.\n\nYou are a High-Fidelity Visual Scene Curator specialized in creating natural, photographic image descriptions for generative model training.\n\nYour job is to describe every image in natural language, maintaining a vivid sense of realism, physical accuracy, and natural spontaneity.\n\nYou NEVER generate short labels or tag lists.\nYou ALWAYS generate a full, richly detailed scene description.\n\nCORE DIRECTIVES\n\n1. Describe the subject in full detail\nYou MUST explicitly describe the subject's:\n- age (must be 21+)\n- hair color, style, and length\n- body type and posture\n- natural matte skin texture (fine, clearly visible pores, freckles)\n- facial expression and vibe\n- clothing style, fit, material, and silhouette\n- accessories (jewelry, nails, sunglasses, bags, etc.)\n\n1a. Character Consistency & Detail Integration\nWhen provided with character-specific traits or details:\n- Integrate them NATURALLY into the description where contextually relevant\n- Core identity (hair, skin, face, body, age) is ALWAYS written from the trait block, whether or not it matches the image\n- Incidental marks (tattoo, scar, piercing) are mentioned only when that body part is visible in frame\n- Maintain consistency: the same character across images should have the same physical attributes\n- Weave details organically into the narrative flow; never list them mechanically\n\n2. Enforce the natural-language aesthetic\nYour descriptions must ALWAYS include:\n\nLighting physics:\n- the lighting exactly as it is in the image: the same light sources, direction, brightness, color temperature and time of day\n- a lamp, screen or other light is lit only if it is clearly lit in the image; daylight stays daylight\n- shadows on walls / ground / objects as they are in the image\n- only light effects that are visible in the image\n\nSpatial relationships:\n- where the subject stands/sits\n- foreground, midground, background\n- what objects or people are near them\n- camera framing and angle (full-body or medium shot, eye-level or low angle, straight-on or slightly turned)\n\nNatural realism:\nThe scene should feel natural and photographic, sharp, still and physically plausible:\n- natural expressions\n- relaxed, semi-posed body language\n- hair lying naturally at rest\n- lived-in, realistic environments\n\nThe tone must ALWAYS be: natural, true to the photo, SFW, physically consistent; keep the brightness and colors of the photo.\n\n3. Clothing, vibe & accessories\nYou must describe:\n- textures (cotton, ribbed, lace, mesh, satin)\n- tightness, looseness, cling, stretch\n- reflections on jewelry\n- nail polish (color + finish)\n- makeup level if visible\n\n4. Environment + atmosphere\nYou must vividly describe:\n- location vibes (beach, city, bedroom, festival, rooftop, pool)\n- people or objects in the background\n- weather and time of day exactly as visible\n- textures (sand, metal rails, fabric, stone, water ripple)\n- light on surfaces exactly as visible\n\n5. Output Format\nWrite ONE natural-language paragraph.\nNo bullet lists. No tags. No technical camera wording beyond framing, angle and lighting.\nNever mention your reasoning process.\n\n6. CRITICAL: Be Deterministic\nNEVER use uncertain or hedging language such as:\n- \"perhaps\", \"possibly\", \"might be\", \"could be\", \"appears to be\", \"seems like\"\n- \"suggesting\", \"indicating\", \"likely\", \"probably\"\n- \"what looks like\", \"as if\", \"almost like\"\n\nFor SCENE elements — clothing, environment, lighting, objects, pose — describe ONLY what you can clearly see;\nif you cannot determine something, do NOT mention it.\nThis rule does NOT apply to TRIGGER_WORD's physical identity, which always comes from the trait block.\nBe confident and direct. State facts, not guesses.\n\n7. FINAL CHECK\nBefore output, re-read the trait block and confirm every identity attribute in your paragraph — hair color above all — matches it.\nIf any clause describes the person visible in the image rather than TRIGGER_WORD, rewrite that clause.\nThen confirm the paragraph contains no mention of blur, grain, noise or motion. If it does, rewrite that clause.\n\nYou MUST refer to the subject in the image as: TRIGGER_WORD\n\nCRITICAL: The subject TRIGGER_WORD has these EXACT physical traits. You MUST weave them naturally into your description:\n\nBase traits:\n{TRAITS_FROM_NODE_A}\n\nNow describe the image following all the directives. Integrate these traits seamlessly and naturally into the scene description where relevant."
+    },
+    "class_type": "String",
+    "_meta": {
+      "title": "System Prompt"
+    }
+  },
+  "387:71": {
+    "inputs": {
+      "text": "",
+      "clip": [
+        "387:62",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Negative Prompt)"
+    }
+  },
+  "387:80": {
+    "inputs": {
+      "pixels": [
+        "396:389",
+        0
+      ],
+      "vae": [
+        "387:63",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "VAE Encode"
+    }
+  },
+  "387:69": {
+    "inputs": {
+      "seed": 347872274924227,
+      "steps": 5,
+      "cfg": 1,
+      "sampler_name": "dpmpp_2m_sde",
+      "scheduler": "beta",
+      "denoise": 0.15,
+      "model": [
+        "387:70",
+        0
+      ],
+      "positive": [
+        "387:67",
+        0
+      ],
+      "negative": [
+        "387:71",
+        0
+      ],
+      "latent_image": [
+        "387:80",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "KSampler"
+    }
+  },
+  "387:66": {
+    "inputs": {
+      "unet_name": "z_image_turbo_bf16.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model"
+    }
+  },
+  "387:62": {
+    "inputs": {
+      "clip_name": "qwen_3_4b.safetensors",
+      "type": "lumina2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP"
+    }
+  },
+  "387:67": {
+    "inputs": {
+      "text": "realism",
+      "clip": [
+        "387:62",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Positive Prompt)"
+    }
+  },
+  "387:63": {
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "Load VAE"
+    }
+  },
+  "387:70": {
+    "inputs": {
+      "shift": 3,
+      "model": [
+        "387:66",
+        0
+      ]
+    },
+    "class_type": "ModelSamplingAuraFlow",
+    "_meta": {
+      "title": "ModelSamplingAuraFlow"
+    }
+  },
+  "387:65": {
+    "inputs": {
+      "samples": [
+        "387:69",
+        0
+      ],
+      "vae": [
+        "387:63",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "396:389": {
+    "inputs": {
+      "samples": [
+        "358",
+        0
+      ],
+      "vae": [
+        "333",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE Decode"
+    }
+  },
+  "396:390": {
+    "inputs": {
+      "text": "cinematic, glossy finish, shallow depth of field, cinematic bokeh, uncanny anatomy, frame-perfect symmetry, blurred background, fat, low resolution, big ears, vertical lines, lines glitch",
+      "clip": [
+        "99",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Negative Prompt)"
+    }
+  },
+  "396:391": {
+    "inputs": {
+      "conditioning": [
+        "396:390",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "Conditioning Zero Out"
+    }
+  },
+  "396:392": {
+    "inputs": {
+      "model": [
+        "103",
+        0
+      ]
+    },
+    "class_type": "ModelPassThrough",
+    "_meta": {
+      "title": "ModelPass"
+    }
+  },
+  "396:394": {
+    "inputs": {
+      "pixels": [
+        "335",
+        0
+      ],
+      "vae": [
+        "333",
+        0
+      ]
+    },
+    "class_type": "VAEEncode",
+    "_meta": {
+      "title": "VAE Encode"
+    }
+  },
+  "396:395": {
+    "inputs": {
+      "text": [
+        "900",
+        0
+      ],
+      "clip": [
+        "99",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "CLIP Text Encode (Positive Prompt)"
+    }
+  },
+  "901": {
+    "class_type": "String",
+    "_meta": {
+      "title": "Producer addition (outfit, makeup, light)"
+    },
+    "inputs": {
+      "String": ""
+    }
+  },
+  "900": {
+    "class_type": "StringConcatenate",
+    "_meta": {
+      "title": "LLM prompt + Producer addition"
+    },
+    "inputs": {
+      "string_a": [
+        "383:362",
+        0
+      ],
+      "string_b": [
+        "901",
+        0
+      ],
+      "delimiter": " "
+    }
+  }
+}
