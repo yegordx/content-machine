@@ -79,7 +79,8 @@ researcher:
 brain:
   repeat:                     # the main path (brain/repeat.py): one library video repeated whole by the character
     enabled: true
-    per_day: 6                # repeat ideas a day at most; each one is a frame card (≈ $0.03) before any video
+    per_day: 6                # repeat ideas a day at most; each one is a frame card (≈ $0.05) before any video
+    audio: [music, lipsync, none]   # donor sound kinds a repeat may keep; add speech, singing only with the right to the voice
   plan:
     at: "09:00"               # in the owner's time zone
     days_ahead: 2

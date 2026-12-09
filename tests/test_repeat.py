@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from brain import dispatcher, repeat
 from core import clock
+from core.knowledge import knowledge
 from core.models import Asset, Character, Exemplar, Job, JobStep, TelegramOutbox
 from producer import engine, generators
 from producer.adapters.base import AdapterError, Result
@@ -34,7 +35,8 @@ def library_video(s: Session, tmp: Path, ok: bool = True, tech: dict | None = No
     ex = Exemplar(
         platform="tiktok", post_id=f"rep{k}", url=f"https://www.tiktok.com/@her{k}/video/{k}", author=f"her{k}",
         kind="video", status="in_library", files={"video": str(clip(tmp / f"src{k}.mp4"))},
-        semantics={"lite": {**LOOK, "people": 1, "text_on_screen": "none", "summary": "she dances", **sem}},
+        semantics={"lite": {**LOOK, "people": 1, "text_on_screen": "none", "summary": "she dances",
+                            "audio": {"kind": "music", "language": "none"}, "outfit_level": "regular", **sem}},
         tech={"has_audio": True, **(tech or {})}, producibility={"video_by_example": {"ok": ok}},
     )  # fmt: skip
     s.add(ex)
@@ -48,6 +50,11 @@ def test_pick_keeps_only_videos_fit_for_a_repeat(s: Session, tmp_path: Path) -> 
     library_video(s, tmp_path, age_group="teen")  # no minors
     library_video(s, tmp_path, summary="a mirror selfie")  # the phone in the hand is not in the reflection
     library_video(s, tmp_path, audio={"kind": "speech", "language": "russian"})  # the donor sound stays in the video
+    library_video(s, tmp_path, audio={"kind": "speech", "language": "english"})  # a person's own voice — off by default
+    library_video(s, tmp_path, audio={"kind": "singing", "language": "english"})
+    library_video(s, tmp_path, explicit=True)
+    library_video(s, tmp_path, school_context=True)
+    library_video(s, tmp_path, outfit_level="lingerie")  # the donor's clothes stay: the dress code decides
     library_video(s, tmp_path, text_on_screen="caption")
     library_video(s, tmp_path, tech={"rotation": 90})
     library_video(s, tmp_path, ok=False)  # the recipe cannot make it
@@ -57,6 +64,15 @@ def test_pick_keeps_only_videos_fit_for_a_repeat(s: Session, tmp_path: Path) -> 
               params={"inputs": {"video": good.files["video"]}}))  # fmt: skip
     s.flush()
     assert repeat.pick(s, 10) == []  # a video already repeated is not taken again
+
+
+@pytest.mark.usefixtures("mila")
+def test_own_voice_is_taken_only_when_the_owner_allows_it(s: Session, tmp_path: Path, monkeypatch) -> None:
+    talk = library_video(s, tmp_path, audio={"kind": "speech", "language": "english"})
+    trend = library_video(s, tmp_path, audio={"kind": "lipsync", "language": "english"})
+    assert {ex.id for ex, _ in repeat.pick(s, 10)} == {trend.id}
+    monkeypatch.setitem(knowledge().settings.brain["repeat"], "audio", ["music", "lipsync", "none", "speech"])
+    assert {ex.id for ex, _ in repeat.pick(s, 10)} == {talk.id, trend.id}
 
 
 class VideoFake(FakeAdapter):

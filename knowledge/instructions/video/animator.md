@@ -12,7 +12,7 @@ the person is replaced by the character, the scene and the motion come from one 
 2. `wan_soft`: frame + clip → video; `video_checks`.
 3. The finished video goes to the owner's gate.
 
-Price ≈ $0.026 per second + ≈ $0.09 per frame: a 15 s video ≈ $0.50.
+Price ≈ $0.026 per second + ≈ $0.05 per frame (Gemini prep + Krea): a 15 s video ≈ $0.40–0.50.
 
 ## When to choose it
 

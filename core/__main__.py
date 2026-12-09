@@ -35,7 +35,7 @@ def init() -> None:
 # .env line → what stops working without it (docs/keys.md has where to get each one)
 KEYS = (
     ("telegram_bot_token", "TELEGRAM_BOT_TOKEN", "no Telegram panel: no cards, no 👍"),
-    ("gemini_api_key", "GEMINI_API_KEY", "no video analysis, no ideas"),
+    ("gemini_api_key", "GEMINI_API_KEY", "no video analysis, no frame prep"),
     ("scrapecreators_api_key", "SCRAPECREATORS_API_KEY", "no collection: only your own links"),
     ("runninghub_api_key", "RUNNINGHUB_API_KEY", "no generation"),
     ("runninghub_krea_workflow_id", "RUNNINGHUB_KREA_WORKFLOW_ID", "no character frames"),

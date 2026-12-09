@@ -14,7 +14,7 @@ dispatcher every few minutes.
 | `dress.py` | the channel's dress code; softer for an account's first posts |
 | `dispatcher.py` | an approved idea → a job in the nearest free slot (one live job per idea): a repeat → `video_by_example`, a story → `story_one_donor` |
 
-A repeat spends money only after your 👍 on the **frame card** (≈ $0.03 spent by then); the finished video is a
+A repeat spends money only after your 👍 on the **frame card** (≈ $0.05 spent by then); the finished video is a
 second card. Settings: `knowledge/settings.yaml` → `brain.repeat` (`enabled`, `per_day`, `languages`).
 
 The story experiment has an idea card instead: the original video, the donor frame, the script (shots, on-screen

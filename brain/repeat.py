@@ -5,6 +5,11 @@
 2. The pick: of those, a video whose person is close to the character (`core.looks.compatibility`: gender and skin
    tone, then hair, build and hair tone), fit for a repeat (`donor_ok`) and never used as a donor before. The closest
    comes first.
+
+   A repeat keeps the donor's motion, room, outfit and sound, so the pick is on the safe side by default: only an
+   adult, nothing explicit, no school setting, an outfit the channel's dress code allows, and no one's own voice —
+   music, a lip-synced (trending) sound or silence (`brain.repeat.audio`; add `speech` and `singing` only if you
+   have the right to reuse a person's voice).
 3. The idea is approved at once — there is no idea card. The dispatcher puts it into the open slot with the nearest
    deadline and creates the job: trim → frame → **owner card: the frame** → Wan → checks → final → **owner card: the
    finished video** → the slot → the Distributor's post package.
@@ -35,6 +40,7 @@ KIND = "repeat"
 RECIPE = "video_by_example"
 CYRILLIC = re.compile("[Ѐ-ӿ]")
 WORDS_AUDIO = ("speech", "lipsync", "singing")
+SAFE_AUDIO = ("music", "lipsync", "none")  # no one's own voice in the repeat (brain.repeat.audio)
 
 
 def _cfg() -> dict[str, Any]:
@@ -51,13 +57,26 @@ def language_ok(ex: Exemplar) -> bool:
     return not (audio.get("kind") in WORDS_AUDIO and lang not in (*_cfg().get("languages", ["english"]), "none"))
 
 
-def donor_ok(ex: Exemplar) -> bool:
-    """A video fit for a repeat: one adult, the language, no on-screen text, no mirror (a phone in the hand with no
-    phone in the reflection cannot be generated right), not sideways, with sound."""
+def audio_ok(ex: Exemplar) -> bool:
+    """The donor sound stays in the repeat: by default only music, a lip-synced sound or none — not a person's own
+    speech or singing. Unknown — no."""
+    kind = (ex.sem().get("audio") or {}).get("kind")
+    return kind in (_cfg().get("audio") or SAFE_AUDIO)
+
+
+def donor_ok(ex: Exemplar, dress_code: str | None = None) -> bool:
+    """A video fit for a repeat: one adult, nothing explicit, no school setting, an outfit within the dress code (the
+    donor's clothes stay), the sound (`audio_ok`) and the language, no on-screen text, no mirror (a phone in the hand
+    with no phone in the reflection cannot be generated right), not sideways, with sound."""
     sem, t = ex.sem(), ex.tech or {}
     text = f"{sem.get('summary', '')} {sem.get('what_happens', '')}".lower()
+    outfit = sem.get("outfit_level")
     return (
         language_ok(ex)
+        and audio_ok(ex)
+        and not sem.get("explicit")
+        and not sem.get("school_context")
+        and (dress_code is None or not outfit or knowledge().taxonomy.allowed(outfit, dress_code))
         and sem.get("age_group") in ("young_adult", "adult")
         and sem.get("people") in (1, None)
         and sem.get("text_on_screen") in ("none", None)
@@ -84,14 +103,16 @@ def used(s: Session) -> set[int]:
 
 def pick(s: Session, n: int = 1) -> list[tuple[Exemplar, float]]:
     """Library videos for a repeat, the closest to the character first."""
-    card = character(s).card
+    from brain import dress
+
+    ch = character(s)
+    card = ch.card
+    code = dress.level(s, dress.main_account(s, ch.id))
     done = used(s)
     found = []
-    q = select(Exemplar).where(
-        Exemplar.status == "in_library", Exemplar.producibility[RECIPE]["ok"].astext == "true"
-    )
+    q = select(Exemplar).where(Exemplar.status == "in_library", Exemplar.producibility[RECIPE]["ok"].astext == "true")
     for ex in s.scalars(q):
-        if ex.id in done or not donor_ok(ex):
+        if ex.id in done or not donor_ok(ex, code):
             continue
         comp = compatibility(card, ex.sem())
         if comp > 0:

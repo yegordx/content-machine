@@ -5,7 +5,7 @@ TikTok and Instagram, picks the ones your character can repeat, makes a characte
 transfers the whole video onto your character only after your 👍, asks you again, and prepares a ready-to-post
 package.
 
-You stay in control with two taps per video: **👍 on the frame** (before the video money is spent, ≈ $0.03 so far)
+You stay in control with two taps per video: **👍 on the frame** (before the video money is spent, ≈ $0.05 so far)
 and **👍 on the finished video** (before anything is posted).
 
 > The repository ships with **Mila**, a fictional demo character. Replace her with your own — see
@@ -23,7 +23,7 @@ generation; this repository is a cleaned public copy of it.
   queue with retries, fuses and spending caps.
 - **AI**: Gemini for video understanding and frame prep; **ComfyUI workflows** (Krea 2 + a character LoRA, Wan 2.2
   Animate) run on RunningHub; local computer vision (YuNet, SFace, MediaPipe, SigLIP 2, BGE-M3) on CPU.
-- **Engineering**: 248 tests against a real Postgres with fake providers, CI with lint and a secret scan
+- **Engineering**: 249 tests against a real Postgres with fake providers, CI with lint and a secret scan
   (gitleaks), all behavior in plain-language instructions and YAML instead of code.
 - Honest about what is proven: see [Status — what is verified](#status--what-is-verified) and
   [What we tried](#what-we-tried).
@@ -62,7 +62,7 @@ flowchart LR
    speech is in the channel language or there are no words (the donor sound stays in the video), no on-screen text,
    no mirror, upright, with sound, never used before. It fills the day's posting slots — no idea card.
 3. **Producer** takes the best 15 s of the video, its best frame with a face, and makes a **character frame**:
-   Gemini adjusts hair and eyes, then Krea 2 + your character LoRA on RunningHub (≈ $0.03).
+   Gemini adjusts hair and eyes (≈ $0.04), then Krea 2 + your character LoRA on RunningHub (≈ $0.01–0.02).
 4. **Telegram, card 1 — the frame**: the source, its frame and the character frame. 👍 → transfer it; 👎 with a frame
    reason → a new frame (up to twice); 👎 with a source reason → the next video.
 5. **Producer** runs **Wan 2.2 Animate** on the whole segment in one go (≈ $0.35–0.45): one frame and one run — no
@@ -198,7 +198,7 @@ Other providers (fal, Replicate, a local ComfyUI) need a new adapter in `produce
 ## Costs
 
 You pay the providers directly: ScrapeCreators credits (collection), Gemini (analysis and frame prep — a few cents
-per video), RunningHub (a character frame ≈ $0.02, a 15 s Wan video ≈ $0.35–0.45). The frame card comes before the
+per video), RunningHub (a character frame ≈ $0.01–0.02 — with the Gemini prep ≈ $0.05, a 15 s Wan video ≈ $0.35–0.45). The frame card comes before the
 video money, so a frame you reject costs cents. In a live run of 10 videos, 3 were approved for posting, so an
 approved video cost ≈ $1.2 including the rejected ones; the daily report shows this real price. Spending is capped
 per day and per provider in `knowledge/settings.yaml` (`researcher.limits_usd_per_day`, `producer.spend_caps`); fuses
@@ -215,7 +215,7 @@ pause a part on a spending spike and alert you in Telegram.
 | Distributor: finding the post in the feed; Analytics; the daily report on real numbers | code and tests ready, not yet run on real posts |
 | Docker Compose setup | new in this public version (the original ran under a Windows supervisor) |
 
-Everything is covered by the test suite (`make test`, 248 tests on fake providers against a real Postgres).
+Everything is covered by the test suite (`make test`, 249 tests on fake providers against a real Postgres).
 
 ## What we tried
 
@@ -232,10 +232,22 @@ can try them yourself.
 
 ## Ethics
 
-- The character is **synthetic and clearly adult**. No nudity and no sexual content — prompts, filters and the critic
-  enforce it.
-- Someone else's video is **never reposted**: it gives the motion, the place and the idea; the person is always
-  repainted into the character, the text is your own.
+- The character is **synthetic and clearly adult**. No nudity and no sexual content.
+- **What a repeat takes from the original video**: the motion, the room, the outfit and the sound. The person is
+  always repainted into your character; nothing is reposted as is. Repeat what you have the right to repeat and
+  follow the platform's terms on reused content.
+- **The sound is on the safe side by default**: a repeat keeps the donor sound, so only videos with music, a
+  lip-synced (trending) sound or no words are taken — never a person's own speech or singing
+  (`knowledge/settings.yaml` → `brain.repeat.audio`; widen it only if you have the right to reuse the voice).
+- **What actually guards the content** in the repeat path:
+  - the Researcher drops videos with minors, a school setting or explicit content before analysis and switches off a
+    source that keeps bringing teens;
+  - the repeat pick (`brain/repeat.py` → `donor_ok`) takes only adults (`age_group`), nothing explicit, no school
+    setting and an outfit the channel's dress code allows (`knowledge/channels/*.yaml` → `dress_code`), because the
+    donor's clothes stay;
+  - **your 👍 on the frame and on the finished video** — nothing is generated beyond a frame and nothing is posted
+    without you.
+  The scriptwriter's critic works only in the story experiment, which is switched off.
 - Every post is **labeled as AI-generated** (the post checklist includes the platform's AI label).
 - Never present the character as a real person.
 - Respect the platforms' terms and the licenses of the models you use (each generator card in `knowledge/tools/`

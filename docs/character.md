@@ -15,33 +15,41 @@ every field has a comment.
    (`production.trigger_word`, `lora`).
 5. `make init`, then 👍 the canon card in Telegram, then add the account:
    `docker compose run --rm cli python -m studio account ava tiktok <handle>`.
-6. Rewrite the brain's instructions for your character and channels — `knowledge/instructions/` (they are written for
-   the demo; the scriptwriter reads them before every script).
+6. Only for the story experiment: rewrite the brain's instructions for your character and channels —
+   `knowledge/instructions/` (the scriptwriter reads them before every script; the repeat path does not).
+
+## The minimum for the repeat path
+
+The main path needs only these parts of the card: `look` (the pick compares it with the person in each library video),
+`production.*` (frame prep, the Krea traits and eyes, identity) and `lora`. You write the caption yourself in the post
+package. Everything else — `persona`, `world`, `categories`, `story`, `canon` — is used by the story experiment; you
+can leave Mila's text there until you try it.
 
 ## What each part does
 
 | Part | Used by | Write |
 |---|---|---|
-| `look` (gender, age, hair, build, `skin_monk`, eyes) | the Researcher and the donor search: does a library video fit this look | the real look of your character; `skin_monk` — the Monk skin tone scale 1–10 |
-| `look.description` | prompts | one sentence, adult, concrete |
-| `persona.summary`, `traits`, `voice`, `caption_examples` | the scriptwriter: ideas and caption voice | who she is, how she writes captions (with examples) |
-| `persona.series` | the brain rotates them for "life" ideas | 3–6 recurring rubrics, "name: what happens" |
-| `persona.boundaries` | the scriptwriter and the critic | what the character never does |
-| `world.wardrobe`, `world.places`, `world.makeup` | the scriptwriter takes the outfit and the place name from here | concrete items (colour, fabric, cut) — the same in every video |
-| `categories` | matching: which kinds of videos suit her (0–1) | names from `knowledge/taxonomy.yaml`; missing ones count 0.1 |
-| `story`, `canon` | continuity: facts the story never breaks | the canon goes to the database after your 👍 |
-| `production.frame_prep` | Gemini frame prep: the donor's hair and eyes become hers | hair, eyes, skin in plain words |
-| `production.krea_traits`, `krea_eyes` | sent into the Krea workflow with every frame | the face and body in plain words |
-| `production.identity_en`, `style` | checks and prompts | one line each |
-| `lora` | the record of the LoRA in the database | the file name and trigger word you use on RunningHub |
+| `look` (gender, age, hair, build, `skin_monk`, eyes) | **repeat**: the Researcher and the pick — does a library video fit this look | the real look of your character; `skin_monk` — the Monk skin tone scale 1–10 |
+| `look.description` | **repeat**: prompts | one sentence, adult, concrete |
+| `persona.summary`, `traits`, `voice`, `caption_examples` | story: the scriptwriter — ideas and caption voice | who she is, how she writes captions (with examples) |
+| `persona.series` | story: the brain rotates them for "life" ideas | 3–6 recurring rubrics, "name: what happens" |
+| `persona.boundaries` | story: the scriptwriter and the critic | what the character never does |
+| `world.wardrobe`, `world.places`, `world.makeup` | story: the scriptwriter takes the outfit and the place name from here | concrete items (colour, fabric, cut) — the same in every video |
+| `categories` | story: which kinds of videos suit her (0–1) | names from `knowledge/taxonomy.yaml`; missing ones count 0.1 |
+| `story`, `canon` | story: continuity — facts the story never breaks | the canon goes to the database after your 👍 |
+| `production.frame_prep` | **repeat**: Gemini frame prep — the donor's hair and eyes become hers | hair, eyes, skin in plain words |
+| `production.krea_traits`, `krea_eyes` | **repeat**: sent into the Krea workflow with every frame | the face and body in plain words |
+| `production.identity_en`, `style` | **repeat**: checks and prompts | one line each |
+| `lora` | **repeat**: the record of the LoRA in the database | the file name and trigger word you use on RunningHub |
 | `reference_images` | likeness checks (optional) | a clean face reference next to the card |
 
 ## Rules
 
-- **Synthetic and clearly adult.** Write the age (21+) and keep the look adult. The machine filters out teen donor
-  videos and the critic rejects anything that reads young.
-- **No nudity, no sexual content** — `persona.boundaries` and the channel dress code (`knowledge/channels/*.yaml` →
-  `dress_code`, levels in `knowledge/taxonomy.yaml`) keep outfits within the platform rules.
+- **Synthetic and clearly adult.** Write the age (21+) and keep the look adult. The Researcher and the repeat pick
+  drop videos of minors, and you see every frame before a video is made.
+- **No nudity, no sexual content** — a repeat keeps the donor's clothes, so the pick takes only outfits the channel's
+  dress code allows (`knowledge/channels/*.yaml` → `dress_code`, levels in `knowledge/taxonomy.yaml`); in the story
+  experiment `persona.boundaries` and the critic do the same.
 - **Never pass the character off as a real person.** Every post carries the AI label; mention it in the bio too.
 
 ## Dress code
