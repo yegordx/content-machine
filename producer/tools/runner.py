@@ -1,4 +1,5 @@
-"""Recipe tool steps — local code, free: the best frame of a video, video checks, the shot clip for Wan, the montage.
+"""Recipe tool steps — local code, free: the trim of a long video, the best frame, video checks, the final render,
+the shot clip for Wan and the montage (story experiments).
 
 Defects caught by code never reach the owner: a check fails the step with a reason, and the job fails before a gate.
 """
@@ -17,6 +18,7 @@ from producer.tools import frames
 
 FACE_MODEL = ROOT / "models" / "face_detection_yunet_2023mar.onnx"
 MIN_FACE_SHARE = 0.5  # the face must be visible in at least half of the check frames
+STRETCH_MAX = 1.1  # a result much longer than its source: Wan stretched the motion, the donor sound is off the mouth
 
 
 def best_frame(inputs: dict[str, Any], out_dir: Path, params: dict[str, Any]) -> Result:
@@ -70,6 +72,12 @@ def video_checks(inputs: dict[str, Any], out_dir: Path, params: dict[str, Any]) 
         raise AdapterError(f"the result video is too short: {info['duration']:.1f} s")
     if src and info["duration"] < 0.8 * src["duration"]:
         raise AdapterError(f"the result is shorter than the source: {info['duration']:.1f} s of {src['duration']:.1f}")
+    if src and info["duration"] > STRETCH_MAX * src["duration"] + 0.5:
+        raise AdapterError(f"the motion is stretched: {info['duration']:.1f} s of {src['duration']:.1f} — off beat")
+    if info["width"] > info["height"]:
+        raise AdapterError(f"the video is sideways: {info['width']}×{info['height']}")
+    if src and src["audio"] and not info["audio"]:
+        raise AdapterError("the source has sound, the result has none")
     info["face_share"] = round(face_share(path), 2)
     if info["face_share"] < MIN_FACE_SHARE:
         raise AdapterError(f"the face is visible in only {info['face_share']:.0%} of the check frames")
@@ -204,7 +212,76 @@ def montage(inputs: dict[str, Any], out_dir: Path, params: dict[str, Any]) -> Re
     return Result(files=[out], meta={"montage": {"parts": len(parts), "seconds": round(total, 2), "windows": windows}})
 
 
-TOOLS = {"best_frame": best_frame, "video_checks": video_checks, "clip": clip, "montage": montage}
+def _window(faces: list[float], cuts: set[int], times: list[float], seconds: float) -> float:
+    """Start of a `seconds` long segment with no cut inside and the biggest face on average. faces and times are per
+    sampled frame, cuts are the sampled frames where a new shot starts."""
+    end = times[-1] if times else 0.0
+    best, best_score = 0.0, -1.0
+    for i, t0 in enumerate(times):
+        if t0 + seconds > end + 1e-6 and i:
+            break
+        inside = [k for k in range(i, len(times)) if times[k] < t0 + seconds]
+        if any(i < c <= inside[-1] for c in cuts):
+            continue
+        score = sum(faces[k] for k in inside) / len(inside)
+        if score > best_score:
+            best, best_score = t0, score
+    return best
+
+
+def trim(inputs: dict[str, Any], out_dir: Path, params: dict[str, Any]) -> Result:
+    """A video longer than over_s → the to_s segment with a big face and no cuts (Wan takes up to ~20 s); shorter —
+    as is. The donor sound is kept: it goes into the final video."""
+    src = Path(inputs["video"])
+    d = probe(src)["duration"]
+    if d <= params["over_s"]:
+        return Result(files=[src], meta={"trim": None})
+    if d > params["max_s"]:
+        raise AdapterError(f"the video is {d:.0f} s, longer than {params['max_s']} s — trimming does not help")
+    from core.knowledge import knowledge
+    from researcher.analyze import count_cuts, read_frames_t
+
+    frames_, times = read_frames_t(src, float(params.get("sample_fps", 2)))
+    cuts = set(count_cuts(frames_, knowledge().settings.researcher.analysis["cut_threshold"]))
+    det, faces = None, []
+    for f in frames_:
+        if det is None:
+            det = cv2.FaceDetectorYN.create(str(FACE_MODEL), "", (f.shape[1], f.shape[0]), 0.6)
+        _, found = det.detect(f)
+        faces.append(max((float(x[3]) / f.shape[0] for x in found), default=0.0) if found is not None else 0.0)
+    start = _window(faces, cuts, times, float(params["to_s"]))
+    out = out_dir / f"trim_{start:.1f}s.mp4"
+    cmd = ["ffmpeg", "-y", "-v", "error", "-ss", f"{start:.2f}", "-i", str(src), "-t", str(params["to_s"])]
+    cmd += ["-c:v", "libx264", "-crf", "16", "-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "aac", str(out)]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise AdapterError(f"ffmpeg: {r.stderr[-300:]}")
+    meta = {"trim": {"from_s": round(start, 1), "to_s": params["to_s"], "source_s": round(d, 1)}}
+    return Result(files=[out], meta=meta)
+
+
+def resize(inputs: dict[str, Any], out_dir: Path, params: dict[str, Any]) -> Result:
+    """The final video: 1080×1920 (a plain stretch, no upscaler), H.264, the sound as it was, the mp4 index at the
+    start — it plays at once on a phone and in the library."""
+    src = Path(inputs["media"])
+    w, h = int(params.get("width", 1080)), int(params.get("height", 1920))
+    out = out_dir / f"final_{w}x{h}.mp4"
+    cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vf", f"scale={w}:{h}", "-c:v", "libx264", "-crf", "18"]
+    cmd += ["-preset", "medium", "-pix_fmt", "yuv420p", "-c:a", "copy", "-movflags", "+faststart", str(out)]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    if r.returncode != 0:
+        raise AdapterError(f"ffmpeg: {r.stderr[-300:]}")
+    return Result(files=[out], meta={"size": [w, h]})
+
+
+TOOLS = {
+    "trim": trim,
+    "best_frame": best_frame,
+    "video_checks": video_checks,
+    "resize_1080x1920": resize,
+    "clip": clip,
+    "montage": montage,
+}
 
 
 def run(tool_id: str, inputs: dict[str, Any], out_dir: Path, params: dict[str, Any]) -> Result:

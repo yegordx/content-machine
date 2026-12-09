@@ -32,7 +32,7 @@ check:      ## validate knowledge/ and show which .env keys are set
 test:       ## the full test suite (fake providers, a separate test database)
 	$(CLI) python -m pytest -q
 
-demo:       ## the pipeline on fakes, no keys: idea card → 👍 → job; prints the Telegram messages
+demo:       ## the repeat path on fakes, no keys: library video → frame card → video card → final; prints the cards
 	$(CLI) python -m pytest -q -s tests/test_demo.py
 
 reset:      ## DANGER: stop and delete the database volume

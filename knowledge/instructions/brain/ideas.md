@@ -1,4 +1,7 @@
-# How the brain runs an idea
+# How the brain runs an idea (story experiment)
+
+> The main path is now a repeat of one whole video (`brain/repeat.py`, `knowledge/recipes/video_by_example.yaml`) with
+> no idea card. This file describes the story experiment, switched on by `director.remake.ideas`.
 
 Generation by the other instructions is mechanics. The brain's job is to decide **what** to make and **from what**:
 find a mechanic that worked, adapt it to the character, pick one donor video and write the script. Money is spent only

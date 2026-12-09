@@ -1,8 +1,10 @@
-# Video by example — the whole motion of one library video transferred onto the character, a single shot.
+# Video by example — the main path of the machine: one library video repeated whole by the character.
+# One segment, one frame, one Wan run: no shot cutting and no montage — no seams, the timing matches the original and
+# the donor sound stays on the lips. Two owner cards: the frame («transfer it?») and the finished video.
 # It is also the fitness spec of the library: the Researcher marks which videos this recipe (and its generators) can
 # take. A step points to a capability, not to a generator: the registry knowledge/tools/ picks the generator.
 id: video_by_example
-version: 3
+version: 4
 title: Video by example — motion transfer
 format: by_example
 output: video
@@ -19,9 +21,11 @@ compatibility:               # exemplar ↔ character compatibility (starting ru
   hair_length: same
   hair_worn: same
 steps:
+  - id: trim
+    tool: trim               # 20–60 s → the best 15 s; shorter — as is (with sound)
   - id: best_frame
     tool: best_frame         # the best frame with a face
-    params: {video: exemplar.video}
+    params: {video: trim}
   - id: prep
     capability: frame_edit   # gemini_prep: hair and eyes like the character's
     params: {from: best_frame}
@@ -30,15 +34,17 @@ steps:
     capability: photo_by_example   # krea_swap
     params: {from: prep, lora: character.active_lora}
   - id: frame_gate
-    gate: frame
+    gate: frame              # owner card 1: the source, its frame and the character frame — transfer it?
     on_reject: {frame: {retry: frame, max: 2}, source: fail}
   - id: video
-    capability: video_by_example   # wan_soft
-    params: {frame: frame, motion: exemplar.video}
+    capability: video_by_example   # wan_soft: the whole segment in one run
+    params: {frame: frame, motion: trim}
   - id: checks
-    tool: video_checks       # duration, resolution, sound, a face in the frame
-    params: {video: exemplar.video}
-  - id: result_gate
+    tool: video_checks       # shorter or stretched, sideways, sound lost, too little face — fails before the owner
+    params: {video: trim}
+  - id: final
+    tool: resize_1080x1920
+  - id: result_gate          # owner card 2: the source and the finished video
     gate: video
     on_reject: {any: fail}
 expected:                    # starting numbers; measured ones replace them

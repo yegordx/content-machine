@@ -1,7 +1,7 @@
 """The dispatcher, every few minutes:
 
-1. an approved idea → the open slot with the nearest deadline → a Producer job (a story from one donor) with a
-   snapshot of the character;
+1. an approved idea → the open slot with the nearest deadline → a Producer job with a snapshot of the character: a
+   repeat of one library video (brain/repeat.py, the main path) or a story from one donor (experiment);
 2. the job is done — the final video goes to the slot; it failed — the slot opens again, the idea is closed;
 3. the trend died or the owner paused it — jobs that have not started a paid step are cancelled;
 4. the owner's decisions on idea cards.
@@ -13,7 +13,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from brain import ideas
+from brain import ideas, repeat
 from core import clock, status
 from core.knowledge import knowledge
 from core.models import Account, Asset, Decision, Exemplar, Idea, Job, JobStep, PlanSlot, TelegramInbox, Trend
@@ -63,7 +63,7 @@ def assign(s: Session, at: datetime) -> int:
     n = 0
     for idea in s.scalars(select(Idea).where(Idea.status == "approved", ~Idea.id.in_(taken)).order_by(Idea.id)):
         c = idea.content or {}
-        if c.get("kind") != ideas.KIND:
+        if c.get("kind") not in (ideas.KIND, repeat.KIND):
             continue
         slot = s.scalar(
             select(PlanSlot)
@@ -87,14 +87,19 @@ def assign(s: Session, at: datetime) -> int:
             status.move(s, slot, "assigned", MODULE, f"idea {idea.id}, live job {live.id}")
             n += 1
             continue
-        keep = ("title", "mechanism", "caption", "makeup", "outfit")
-        meta = {**c["donor"], **{k: c.get(k) for k in keep}}
-        job = engine.story_job(s, c["plan"], meta, idea.character_id, "production", idea.id)
-        job.params = {**job.params, "slot_id": slot.id, "exemplar_id": c["donor"]["exemplar_id"]}
+        if c["kind"] == repeat.KIND:
+            job = repeat.job_for(s, idea)
+            donor_id = idea.exemplar_id
+        else:
+            keep = ("title", "mechanism", "caption", "makeup", "outfit")
+            meta = {**c["donor"], **{k: c.get(k) for k in keep}}
+            job = engine.story_job(s, c["plan"], meta, idea.character_id, "production", idea.id)
+            donor_id = c["donor"]["exemplar_id"]
+        job.params = {**job.params, "slot_id": slot.id, "exemplar_id": donor_id}
         slot.idea_id = idea.id
         slot.texts = slot_texts(idea)
         status.move(s, slot, "assigned", MODULE, f"idea {idea.id}, job {job.id}")
-        ex = s.get(Exemplar, c["donor"]["exemplar_id"])
+        ex = s.get(Exemplar, donor_id)
         if ex:  # the donor video is claimed by the character on this platform
             until = (at + timedelta(days=int(knowledge().settings.brain.get("claim_days", 30)))).isoformat()
             ex.claims = [*(ex.claims or []), {"character_id": idea.character_id, "platform": idea.platform,

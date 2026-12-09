@@ -1,0 +1,15 @@
+# Tool: trim a long library video to a segment with a big face and no cuts — local code, free.
+# Wan takes up to ~20 s, so a 20–60 s video is cut to its best 15 s; a shorter one goes whole.
+id: trim
+version: 1
+kind: tool
+title: Trim a long example
+state: active
+inputs: [exemplar.video]
+outputs: {kind: video}
+gpu: none
+params:
+  over_s: 20         # longer — trim; shorter — the video goes as is
+  max_s: 60          # longer than this is filtered out earlier
+  to_s: 15           # segment length
+  sample_fps: 2      # frame rate for choosing the segment

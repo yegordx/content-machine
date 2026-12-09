@@ -1,0 +1,10 @@
+# Tool: the final video — ffmpeg stretches 720×1280 to 1080×1920 (no upscaler), mp4 index at the start.
+id: resize_1080x1920
+version: 1
+kind: tool
+title: Final 1080×1920
+state: active
+inputs: [video]
+params: {width: 1080, height: 1920, fit: stretch}
+outputs: {kind: video, width: 1080, height: 1920}
+gpu: none

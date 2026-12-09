@@ -10,7 +10,7 @@ in `.gitignore` and `.dockerignore` — it never leaves your computer. Nothing e
 | `DATABASE_URL`, `TEST_DATABASE_URL` | python on the host (tests, scripts) | the same user/password/db and `POSTGRES_PORT` | only host runs fail; docker sets its own |
 | `TELEGRAM_BOT_TOKEN` | your control panel | Telegram → [@BotFather](https://t.me/BotFather) → `/newbot` → the token | no cards, no 👍 — the machine cannot ask you |
 | `TELEGRAM_OWNER_CHAT_ID` | optional | empty: the first person who sends `/start` to the bot becomes the owner | — |
-| `GEMINI_API_KEY` | video meaning, breakdowns, scripts, critic, frame prep | [Google AI Studio](https://aistudio.google.com/apikey) → Create API key (enable billing for the image model and higher limits) | no analysis, no ideas |
+| `GEMINI_API_KEY` | video meaning, breakdowns, scripts, critic, frame prep | [Google AI Studio](https://aistudio.google.com/apikey) → Create API key (enable billing for the image model and higher limits) | no analysis, no frame prep |
 | `GEMINI_API_KEY_RESEARCHER` | optional | a second key (another project) — video analysis gets its own quota | the Researcher uses the main key |
 | `SCRAPECREATORS_API_KEY` | TikTok / Instagram search, feeds, video details | [ScrapeCreators](https://scrapecreators.com) → sign up → API key (pay per request credits) | no collection: only your own links |
 | `RUNNINGHUB_API_KEY` | frame and video generation | [RunningHub](https://www.runninghub.ai) → your account → API key (top up the wallet) | no generation |
@@ -26,8 +26,8 @@ without the missing ones — it never prints the values.
 You can bring the machine up in stages:
 
 1. **Database only** → `make demo`, `make test`.
-2. **+ Telegram + Gemini + ScrapeCreators** → the Researcher fills the library, the brain sends idea cards. No
-   generation money is spent: an idea waits for your 👍, and without RunningHub the job fails with a clear message.
+2. **+ Telegram + Gemini + ScrapeCreators** → the Researcher fills the library and the brain picks videos to repeat.
+   No generation money is spent: without RunningHub the job fails at the frame with a clear message.
 3. **+ RunningHub** → full videos.
 
 ## Spending limits

@@ -77,6 +77,9 @@ researcher:
 
 # Brain.
 brain:
+  repeat:                     # the main path (brain/repeat.py): one library video repeated whole by the character
+    enabled: true
+    per_day: 6                # repeat ideas a day at most; each one is a frame card (≈ $0.03) before any video
   plan:
     at: "09:00"               # in the owner's time zone
     days_ahead: 2
@@ -85,7 +88,7 @@ brain:
   ideas:
     model: gemini-pro-latest
     approve_share: 0.5        # share of 👍 ideas until measured
-    auto_approve: false       # false — every idea waits for the owner's 👍 before any money is spent
+    auto_approve: false       # story ideas only (experiment): false — the idea card waits for the owner's 👍
   trend_state_weights: {rising: 1.0, peak: 0.8, evergreen: 0.6, emerging: 0.5, fading: 0.0, dead: 0.0}
   fit:
     compatibility: {same: 1.0, adjacent: 0.7, incompatible: 0.4}
@@ -132,7 +135,7 @@ director:
     head_s: 0.2
     grain: 6
   remake:                     # story ideas (brain/ideas.py)
-    ideas: true               # the brain proposes story ideas as cards
+    ideas: false              # story ideas (scriptwriter + critic + montage) — an experiment, off: see README
     every_minutes: 30
     donor_candidates: 20      # donor videos in the scriptwriter's list
     ideas_per_day: 6
@@ -161,7 +164,7 @@ gemini:
 producer:
   gate_timeout_days: 3        # a gate without an answer → the job is cancelled
   frame_retries: 2            # a frame reason → a new seed, up to 2 times
-  auto_gates: [frame, frames, photo]   # these gates pass by code checks; the finished video (video) waits for 👍
+  auto_gates: [frames, photo]   # these gates pass by code checks; the frame and the finished video wait for the owner
   video_gate_auto_after_posts: 0       # > 0 — after this many posts a finished video is packed without 👍
   spend_caps:                 # a hard cap per provider since `since` — raise it or move `since` after a top-up
     since: "2026-01-01T00:00:00+00:00"

@@ -1,11 +1,12 @@
 # Content Machine
 
 A self-hosted machine that runs a short-video channel for a **synthetic AI character**. It finds videos that work on
-TikTok and Instagram, turns one real video into a script for your character, asks you in Telegram, generates the
-video only after your 👍, asks you again, and prepares a ready-to-post package.
+TikTok and Instagram, picks the ones your character can repeat, makes a character frame, asks you in Telegram,
+transfers the whole video onto your character only after your 👍, asks you again, and prepares a ready-to-post
+package.
 
-You stay in control with two taps per video: **👍 on the idea** (before any money is spent) and **👍 on the finished
-video** (before anything is posted).
+You stay in control with two taps per video: **👍 on the frame** (before the video money is spent, ≈ $0.03 so far)
+and **👍 on the finished video** (before anything is posted).
 
 > The repository ships with **Mila**, a fictional demo character. Replace her with your own — see
 > [docs/character.md](docs/character.md).
@@ -16,55 +17,62 @@ I built this machine to run the channel of my own synthetic character end to end
 ready-to-post video, with a person approving only twice. It ran live on real TikTok / Instagram data and real
 generation; this repository is a cleaned public copy of it.
 
-- **~18,800 lines of Python** (4,600 of them tests), **7 long-running services** + a Telegram control panel, one
+- **~19,000 lines of Python** (4,800 of them tests), **7 long-running services** + a Telegram control panel, one
   Docker Compose file.
 - **Postgres + pgvector**: the library of videos and shots with text and image vectors, Alembic migrations, a job
   queue with retries, fuses and spending caps.
-- **AI**: Gemini for video understanding, scripts and a critic; **ComfyUI workflows** (Krea 2 + a character LoRA,
-  Wan 2.2 Animate) run on RunningHub; local computer vision (YuNet, SFace, MediaPipe, SigLIP 2, BGE-M3) on CPU.
-- **Engineering**: 240+ tests against a real Postgres with fake providers, CI with lint and a secret scan
+- **AI**: Gemini for video understanding and frame prep; **ComfyUI workflows** (Krea 2 + a character LoRA, Wan 2.2
+  Animate) run on RunningHub; local computer vision (YuNet, SFace, MediaPipe, SigLIP 2, BGE-M3) on CPU.
+- **Engineering**: 248 tests against a real Postgres with fake providers, CI with lint and a secret scan
   (gitleaks), all behavior in plain-language instructions and YAML instead of code.
-- Honest about what is proven: see [Status — what is verified](#status--what-is-verified).
+- Honest about what is proven: see [Status — what is verified](#status--what-is-verified) and
+  [What we tried](#what-we-tried).
 
 ### Examples made by the machine
 
-Videos of my own synthetic character (AI-generated, not a real person), each approved in Telegram. Click a preview
-for the full video with sound.
+Videos of my own synthetic character (AI-generated, not a real person), each approved in Telegram. Each one is a
+repeat of one real TikTok video: the person is repainted into the character, the motion and the sound stay. Click a
+preview for the full video with sound.
 
-| Motion copy of one real video | Story from one donor video, with captions |
-|:---:|:---:|
-| [![motion copy](docs/media/motion-full2.gif)](docs/media/motion-full2.mp4) | [![story](docs/media/story-204.gif)](docs/media/story-204.mp4) |
-| frame: Krea 2 + character LoRA → video: Wan 2.2 Animate, 18 s, ≈ $0.5 | 2 shots, captions, donor sound under each shot, ≈ $0.32 |
+| | | | |
+|:---:|:---:|:---:|:---:|
+| [![repeat](docs/media/motion-full2.gif)](docs/media/motion-full2.mp4) | [![repeat](docs/media/repeat-242.gif)](docs/media/repeat-242.mp4) | [![repeat](docs/media/repeat-246.gif)](docs/media/repeat-246.mp4) | [![repeat](docs/media/repeat-251.gif)](docs/media/repeat-251.mp4) |
+| 18 s, ≈ $0.52 | 15 s, ≈ $0.39 | 15 s, ≈ $0.47 | 14 s, ≈ $0.38 |
 
 ## How it works
 
 ```mermaid
 flowchart LR
-    R[Researcher<br/>collect · filter · analyze] --> L[(Library<br/>videos · shots · breakdowns)]
-    L --> B[Brain<br/>scriptwriter + critic]
-    B -->|idea card:<br/>original · donor frame · script| T1{{Telegram 👍/👎}}
-    T1 -->|👍| P[Producer<br/>frames → videos → montage]
-    P -->|finished video| T2{{Telegram 👍/👎}}
+    R[Researcher<br/>collect · filter · analyze] --> L[(Library<br/>videos · breakdowns)]
+    L --> B[Brain<br/>pick a video for the character]
+    B --> F[Producer<br/>best 15 s → character frame]
+    F -->|frame card:<br/>source · its frame · character frame| T1{{Telegram 👍/👎}}
+    T1 -->|👍| V[Producer<br/>Wan on the whole segment → checks → 1080×1920]
+    V -->|finished video| T2{{Telegram 👍/👎}}
     T2 -->|👍| D[Distributor<br/>post package · reminders]
     D --> A[Analytics<br/>views · followers · report]
 ```
 
 1. **Researcher** collects videos (search phrases, hashtags, sounds, competitors, your links), throws away what does
-   not fit (teens, several people, AI content, bad quality), analyzes the rest locally (faces, pose, cuts, camera
-   motion) and with Gemini (what happens, outfit, setting), cuts good videos into **shots** and adds them to the
-   library. Breakout videos of other authors get a **creative breakdown**: why it worked, its structure, its hook.
-2. **Brain** takes a breakout video (or a moment from the character's life), picks **one real donor video** from the
-   library, and writes a script on it: the donor's shots in order, the on-screen texts, outfit, makeup, caption.
-   A **critic** checks the script against 8 yes/no questions (one return for a rewrite).
-3. **Telegram card**: the original video, the donor frame and the script with the price estimate. You tap 👍, 👎 with
-   a reason, or reply with text — the idea is rewritten.
-4. **Producer** (after 👍): for every shot — a character frame from the donor frame (Gemini prep → Krea + your
-   character LoRA on RunningHub), checked automatically; then a video (Wan Animate on RunningHub) that copies the
-   donor's motion; then a montage cut like the donor's, with the texts burned in.
-5. **Telegram**: the finished video. 👍 → **Distributor** builds a post package (video, caption, hashtags, sound link,
-   checklist) in `storage/` and reminds you in the posting window; it finds the post in your feed by itself.
-   👎 → a reason, the result is recorded.
-6. **Analytics** measures views and followers on a schedule and sends a daily report with the funnel and the real
+   not fit (teens, several people, AI content, bad quality) and analyzes the rest: locally (faces, pose, cuts, camera
+   motion) and with Gemini (who is in it, hair, build, outfit, what happens, on-screen text, speech language). It
+   marks which videos the recipe can make: one person, the face visible, 6–20 s, no cuts, a still camera, upright.
+2. **Brain** picks the video your character can repeat best ([brain/repeat.py](brain/repeat.py)): the person is
+   close to the character (gender and skin tone must match; hair length, hair tone and build lower the score), the
+   speech is in the channel language or there are no words (the donor sound stays in the video), no on-screen text,
+   no mirror, upright, with sound, never used before. It fills the day's posting slots — no idea card.
+3. **Producer** takes the best 15 s of the video, its best frame with a face, and makes a **character frame**:
+   Gemini adjusts hair and eyes, then Krea 2 + your character LoRA on RunningHub (≈ $0.03).
+4. **Telegram, card 1 — the frame**: the source, its frame and the character frame. 👍 → transfer it; 👎 with a frame
+   reason → a new frame (up to twice); 👎 with a source reason → the next video.
+5. **Producer** runs **Wan 2.2 Animate** on the whole segment in one go (≈ $0.35–0.45): one frame and one run — no
+   seams, the timing matches the original, the donor sound stays on the lips. Code checks fail a bad result before
+   you see it: shorter or stretched than the source, sideways, sound lost, too little face. Then the final
+   1080×1920 file.
+6. **Telegram, card 2 — the finished video** next to the source. 👍 → **Distributor** builds a post package (video,
+   caption, hashtags, sound link, checklist) in `storage/` and reminds you in the posting window; it finds the post in
+   your feed by itself. 👎 → a reason, the slot takes the next video.
+7. **Analytics** measures views and followers on a schedule and sends a daily report with the funnel and the real
    price of an approved video (including waste).
 
 ## Quick start
@@ -72,7 +80,8 @@ flowchart LR
 You need: [Docker Desktop](https://www.docker.com/products/docker-desktop/), ~15 GB of disk, and the keys from
 [docs/keys.md](docs/keys.md). No GPU is needed — the heavy generation runs on RunningHub.
 
-**0. Look first, no keys needed** — the pipeline on fakes, it prints the Telegram messages you would get:
+**0. Look first, no keys needed** — the whole repeat path on fake generators (library video → frame card → video
+card → final 1080×1920 file); it prints the Telegram cards you would get:
 
 ```bash
 git clone <this repo> content-machine && cd content-machine
@@ -106,8 +115,8 @@ is the character's canon: 👍. Then add the account the machine plans posts for
 docker compose run --rm cli python -m studio account mila tiktok your_tiktok_handle
 ```
 
-Ideas start arriving after the Researcher has filled the library (hours on the first day). `/status` in Telegram or
-`make status` shows what is going on.
+Frame cards start arriving after the Researcher has filled the library (hours on the first day). `/status` in
+Telegram or `make status` shows what is going on.
 
 ### Without `make` (Windows PowerShell or any shell)
 
@@ -138,7 +147,7 @@ If port `5433` is taken on your computer, set another `POSTGRES_PORT` in `.env` 
 | validate `knowledge/` after an edit | `make check` |
 | pause / resume a part | `/pause producer`, `/resume producer` in Telegram |
 | retry a failed job | `docker compose run --rm cli python -m producer retry <job_id>` |
-| ideas right now | `docker compose run --rm cli python -m brain ideas 3` |
+| a repeat right now (a frame card follows) | `docker compose run --rm cli python -m brain repeat 1` |
 | tests | `make test` |
 | stop | `make down` (data stays in the `pgdata` volume) |
 
@@ -156,7 +165,8 @@ out of turn. `/help` lists them.
 | posting slots and the daily plan | `knowledge/settings.yaml` → `brain`, `knowledge/channels/*.yaml` → windows | windows are in the audience's time zone |
 | prompts of every Gemini call | `knowledge/prompts/*.md` | scriptwriter `remake_script.md`, critic `script_critic.md`, video meaning `exemplar_semantics.md`, frame prep `frame_prep.md` … |
 | generators: which workflow, which node gets what, price, limits | `knowledge/tools/*.yaml` | [docs/runninghub.md](docs/runninghub.md) |
-| the order of steps of a video | `knowledge/recipes/*.yaml`, `producer/engine.py` → `STORY_STEPS` | |
+| the order of steps of a video | `knowledge/recipes/video_by_example.yaml` | the main path; stories (experiment) — `producer/engine.py` → `STORY_STEPS` |
+| which videos are taken for a repeat | `brain/repeat.py`, `knowledge/settings.yaml` → `brain.repeat` | |
 | video formats the brain may use | `knowledge/formats/*.yaml` | |
 | categories, outfit levels, dress codes | `knowledge/taxonomy.yaml` | |
 | 👎 reasons on the buttons | `knowledge/reasons.yaml` | |
@@ -174,7 +184,7 @@ API**:
 
 | Step | Model | Where |
 |---|---|---|
-| video meaning, breakdowns, scripts, critic | Gemini (models in `knowledge/settings.yaml`) | Gemini API |
+| video meaning and breakdowns (scripts and critic — the story experiment) | Gemini (models in `knowledge/settings.yaml`) | Gemini API |
 | frame prep (hair, eyes, clean frame) | Gemini image | Gemini API |
 | character frame | Krea 2 img2img + your character LoRA, Z-Image refine | your RunningHub workflow |
 | motion transfer | Wan 2.2 Animate | your RunningHub workflow |
@@ -187,24 +197,38 @@ Other providers (fal, Replicate, a local ComfyUI) need a new adapter in `produce
 
 ## Costs
 
-You pay the providers directly: ScrapeCreators credits (collection), Gemini (analysis and scripts — a few cents per
-video), RunningHub (≈ $0.5–1 per 8–10 s video before retries; every idea card shows its estimate, and the daily
-report shows the real price of an approved video including rejected attempts). Spending is capped per day
-and per provider in `knowledge/settings.yaml` (`researcher.limits_usd_per_day`, `producer.spend_caps`); fuses pause a
-part on a spending spike and alert you in Telegram.
+You pay the providers directly: ScrapeCreators credits (collection), Gemini (analysis and frame prep — a few cents
+per video), RunningHub (a character frame ≈ $0.02, a 15 s Wan video ≈ $0.35–0.45). The frame card comes before the
+video money, so a frame you reject costs cents. In a live run of 10 videos, 3 were approved for posting, so an
+approved video cost ≈ $1.2 including the rejected ones; the daily report shows this real price. Spending is capped
+per day and per provider in `knowledge/settings.yaml` (`researcher.limits_usd_per_day`, `producer.spend_caps`); fuses
+pause a part on a spending spike and alert you in Telegram.
 
 ## Status — what is verified
 
 | Part | State |
 |---|---|
 | Researcher: collection, filters, local + Gemini analysis, library, shots, breakdowns | run live on real TikTok / Instagram data |
-| Brain: ideas on one donor, critic, Telegram cards, edits by reply | run live |
-| Producer: frames (Krea) and videos (Wan) on RunningHub, montage, gates | run live |
+| Repeat path: frame (Krea) and whole-video Wan on RunningHub, checks, both cards | run live: 10 videos, 3 approved for posting (the examples above) |
+| Brain: picking the video for the character, slots | run live; the "no idea card" mode is new in this version |
 | Distributor: post packages | run live (packages built and checked by hand) |
 | Distributor: finding the post in the feed; Analytics; the daily report on real numbers | code and tests ready, not yet run on real posts |
 | Docker Compose setup | new in this public version (the original ran under a Windows supervisor) |
 
-Everything is covered by the test suite (`make test`, 240+ tests on fake providers against a real Postgres).
+Everything is covered by the test suite (`make test`, 248 tests on fake providers against a real Postgres).
+
+## What we tried
+
+The machine went through several ways of making a video; the code of the ones that lost stays, switched off, so you
+can try them yourself.
+
+| Approach | Result |
+|---|---|
+| **Repeat of one whole video** (the main path) | the best so far. In a live run of 10 library videos: 3 approved for posting, 1 almost. The main defect is the hair (4 of 10 looked plastic or unnatural in motion — the analysis does not record hair texture yet); a slow-motion source and a moving camera also fail |
+| **Story from one donor video**: a scriptwriter writes a short story on the donor's shots, a critic checks it, every shot gets its own frame and Wan run, a montage cuts it like the donor and burns in captions (`director.remake.ideas`) | technically works, but the result is weaker: a new frame and a new Wan run per shot give visible seams, the motion windows cut gestures in half, and the character looks the same in every "scene" of the script. One story of ~10 was approved ([this one](docs/media/story-204.mp4)) |
+| **Plain repeat cut into shots** (the same shots, no script) | rejected: short jerky fragments with no point |
+| **Mixing shots of several donors** | dropped early: different rooms and light in one video read as AI |
+| **Another motion model** (MAGI-2 via a gateway) on the same frames | Wan 2.2 Animate was better on every video |
 
 ## Ethics
 
@@ -223,8 +247,8 @@ Everything is covered by the test suite (`make test`, 240+ tests on fake provide
 |---|---|---|
 | `core/` | database, knowledge loader, settings, Telegram panel, fuses, costs, vectors | [core/README.md](core/README.md) |
 | `researcher/` | collection, filters, analysis, library, shots, competitors | [researcher/README.md](researcher/README.md) |
-| `brain/` | posting plan, ideas, scriptwriter, critic, dispatcher | [brain/README.md](brain/README.md) |
-| `producer/` | job engine, RunningHub / Gemini adapters, local tools (frames, clips, montage) | [producer/README.md](producer/README.md) |
+| `brain/` | posting plan, the repeat pick, dispatcher; scriptwriter and critic (story experiment) | [brain/README.md](brain/README.md) |
+| `producer/` | job engine, RunningHub / Gemini adapters, local tools (trim, frames, checks, final render, montage) | [producer/README.md](producer/README.md) |
 | `studio/` | the character card into the database, accounts | [studio/README.md](studio/README.md) |
 | `distributor/` | post packages, reminders, post detection | [distributor/README.md](distributor/README.md) |
 | `analytics/` | measurements and reports | [analytics/README.md](analytics/README.md) |

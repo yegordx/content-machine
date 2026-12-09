@@ -102,7 +102,7 @@ def test_crlf_does_not_change_version(kdir: Path) -> None:
             lambda d: d["steps"].append({"id": "x", "tool": "nope"}),
             "unknown tool",
         ),
-        ("recipes/video_by_example.yaml", lambda d: d["steps"][3]["on_reject"].update(foo="fail"), "on_reject"),
+        ("recipes/video_by_example.yaml", lambda d: d["steps"][4]["on_reject"].update(foo="fail"), "on_reject"),
         ("recipes/video_by_example.yaml", lambda d: d.update(id="other"), "does not match the file name"),
         ("tools/wan_soft.yaml", lambda d: d["needs"].update(face_height_min=0.2), "face_height_min"),
         ("tools/wan_soft.yaml", lambda d: d["license"].update(us_ok=False), "does not allow the US audience"),

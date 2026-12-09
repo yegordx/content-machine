@@ -1,8 +1,9 @@
-"""Brain: the daily slot plan, story ideas, the dispatcher every 10 minutes.
+"""Brain: the daily slot plan, repeat ideas (the main path), the dispatcher every 10 minutes.
 
 python -m brain run                          — the brain loop (a service in docker-compose.yml)
 python -m brain plan                         — build the slot plan now
-python -m brain ideas [n] [remake,life]      — n story ideas now (cards to the owner)
+python -m brain repeat [n]                   — n repeat ideas now (approved at once; the frame card comes next)
+python -m brain ideas [n] [remake,life]      — n story ideas now (experiment; cards to the owner)
 python -m brain cancel-ideas <id,id> <why>   — cancel ideas (and their jobs on a step boundary)
 """
 
@@ -10,7 +11,7 @@ import sys
 import time
 from datetime import datetime
 
-from brain import dispatcher, ideas, plan
+from brain import dispatcher, ideas, plan, repeat
 from core import clock, heartbeat, kv, worktime
 from core.db import session
 from core.knowledge import knowledge
@@ -47,7 +48,10 @@ def run() -> None:
                 plan.fill_from_reserve(s, now)
                 plan.mark_missed(s, now)
                 res = dispatcher.run(s, now)
-            with session() as s:  # story ideas from successful videos and from the character's life
+            with session() as s:  # the main path: a repeat of one library video when the slots need one
+                res["repeat"] = repeat.tick(s, now)
+                s.commit()
+            with session() as s:  # story ideas (experiment, off by default: director.remake.ideas)
                 res["ideas"] = ideas.tick(s, now)
             if any(res.values()):
                 print(dict(res), flush=True)
@@ -100,6 +104,12 @@ if __name__ == "__main__":
         run()
     elif cmd == "plan":
         print(plan_now())
+    elif cmd == "repeat":
+        with session() as s:
+            for ex, comp in repeat.pick(s, int(sys.argv[2]) if len(sys.argv) > 2 else 1):
+                idea = repeat.propose(s, ex, comp)
+                print(f"idea {idea.id}: repeat of @{ex.author} ({ex.url}), compatibility {comp:.2f}")
+            s.commit()
     elif cmd == "ideas":
         make_ideas(int(sys.argv[2]) if len(sys.argv) > 2 else 3,
                    (sys.argv[3] if len(sys.argv) > 3 else "remake,life").split(","))  # fmt: skip
